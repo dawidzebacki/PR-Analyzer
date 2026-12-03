@@ -21,6 +21,9 @@ Will be distilled into README sections (Design Decisions, AI Usage, What I'd Do 
 - fix/code-review-pass: Renamed `repoScore` → `totalScore` ("Total Score") — we analyze max ~5 PRs, not the whole repo, so "Repository Score" was misleading
 - fix/code-review-pass: Equal-height tile pattern uses `h-full` on grid child + `flex flex-col` + `mt-auto` on the element to push to bottom — applied to ScoringDimensions (rings) and ScoreBreakdown (descriptions); easy to regress if `h-full` gets dropped
 - fix/baseline: Switched Groq model to openai/gpt-oss-120b — llama-3.3-70b-versatile was shut down for free/developer tiers on 2026-08-16
+- feat/llm-providers: One LLM call per PR instead of one batch — fits Groq's tokens-per-minute limit and allows per-PR metadata, errors and streaming later
+- feat/llm-providers: Gemini adapter uses plain fetch (one endpoint, no extra dependency); Groq and Anthropic use official SDKs
+- feat/llm-providers: Raised analysis timeout to 280s (function limit 300s) — five PRs on Groq's free tier took 55s in a live run because of tokens-per-minute waits
 
 ## Issues & Fixes
 

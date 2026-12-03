@@ -25,6 +25,7 @@ Open [http://localhost:3000](http://localhost:3000).
 - `GROQ_API_KEY` — Groq API key for LLM scoring ([console.groq.com/keys](https://console.groq.com/keys))
 
 **Optional:**
+- `LLM_PROVIDER` — `groq` (default), `gemini` or `anthropic`; each needs its own API key (see `.env.example`)
 - `NEXT_PUBLIC_SITE_URL` — canonical URL for SEO/Open Graph (falls back to `VERCEL_URL` on Vercel)
 
 ---
