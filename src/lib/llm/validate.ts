@@ -20,10 +20,3 @@ export function validateScore(text: string): ValidationResult {
     ? { ok: true, data: parsed.data }
     : { ok: false, error: z.prettifyError(parsed.error) };
 }
-
-export function buildRepairPrompt(error: string): string {
-  return `Your previous response failed validation:
-${error}
-
-Reply again with only the corrected JSON object: integer scores from 0 to 100 for "impact", "aiLeverage" and "quality", and a "summary" of one or two sentences.`;
-}

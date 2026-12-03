@@ -1,5 +1,5 @@
 import { calculateTotal } from "@/lib/score";
-import { buildUserPrompt, PROMPT_VERSION, SCORING_SYSTEM_PROMPT } from "@/lib/prompts";
+import { ACTIVE_PROMPT, type ScoringPrompt } from "@/prompts";
 import { llmScoreJsonSchema } from "@/schemas/score";
 import type { ParsedPR } from "@/types/github";
 import type { LLMCallMetadata, ScoreResult } from "@/types/scoring";
@@ -7,7 +7,7 @@ import type { LLMCallMetadata, ScoreResult } from "@/types/scoring";
 import { LLMError } from "./errors";
 import { logLLMCall } from "./log";
 import type { LLMAdapter, LLMMessage, LLMResponse } from "./types";
-import { buildRepairPrompt, validateScore } from "./validate";
+import { validateScore } from "./validate";
 
 // The first answer plus one repair attempt.
 const MAX_ATTEMPTS = 2;
@@ -20,10 +20,13 @@ export interface LLMClient {
   scorePR(input: ParsedPR, options?: ScoreOptions): Promise<ScoreResult>;
 }
 
-export function createLLMClient(adapter: LLMAdapter): LLMClient {
+export function createLLMClient(
+  adapter: LLMAdapter,
+  prompt: ScoringPrompt = ACTIVE_PROMPT,
+): LLMClient {
   return {
     async scorePR(input, options) {
-      const messages: LLMMessage[] = [{ role: "user", content: buildUserPrompt(input) }];
+      const messages: LLMMessage[] = [{ role: "user", content: prompt.buildUserPrompt(input) }];
       // Totals across attempts, so a repaired result reports what it really cost.
       const totals = { latencyMs: 0, inputTokens: 0, outputTokens: 0 };
       let lastError = "";
@@ -33,7 +36,7 @@ export function createLLMClient(adapter: LLMAdapter): LLMClient {
         const call = (response?: LLMResponse): LLMCallMetadata => ({
           provider: adapter.provider,
           model: response?.model ?? adapter.model,
-          promptVersion: PROMPT_VERSION,
+          promptVersion: prompt.version,
           latencyMs: Math.round(performance.now() - startedAt),
           inputTokens: response?.inputTokens ?? 0,
           outputTokens: response?.outputTokens ?? 0,
@@ -43,7 +46,7 @@ export function createLLMClient(adapter: LLMAdapter): LLMClient {
         let response: LLMResponse;
         try {
           response = await adapter.complete({
-            system: SCORING_SYSTEM_PROMPT,
+            system: prompt.system,
             messages: [...messages],
             jsonSchema: llmScoreJsonSchema,
             signal: options?.signal,
@@ -84,7 +87,7 @@ export function createLLMClient(adapter: LLMAdapter): LLMClient {
         });
         messages.push(
           { role: "assistant", content: response.text || "(empty response)" },
-          { role: "user", content: buildRepairPrompt(lastError) },
+          { role: "user", content: prompt.buildRepairPrompt(lastError) },
         );
       }
 

@@ -1,6 +1,10 @@
+// Released prompt: do not edit. To change anything the model sees, copy this file to
+// score.v2.ts, register it in ./index.ts and compare the two with the eval harness.
 import type { ParsedPR } from "@/types/github";
 
-export const PROMPT_VERSION = "score.v1";
+import type { ScoringPrompt } from "./types";
+
+export const VERSION = "score.v1";
 
 // Keeps one request within Groq's free-tier limit of 8K tokens per minute.
 export const MAX_FILES = 10;
@@ -8,7 +12,7 @@ export const MAX_PATCH_CHARS = 2_000;
 export const MAX_DIFF_CHARS = 14_000;
 export const MAX_DESCRIPTION_CHARS = 3_000;
 
-export const SCORING_SYSTEM_PROMPT = `You are an expert code reviewer analyzing a GitHub pull request. Score it on three dimensions (0-100):
+const SYSTEM_PROMPT = `You are an expert code reviewer analyzing a GitHub pull request. Score it on three dimensions (0-100):
 
 ## Impact (0-100)
 Does the PR deliver real value?
@@ -64,7 +68,7 @@ function truncate(text: string, limit: number): string {
   return text.length > limit ? `${text.slice(0, limit)}\n... (truncated)` : text;
 }
 
-export function buildUserPrompt(pr: ParsedPR): string {
+function buildUserPrompt(pr: ParsedPR): string {
   const blocks: string[] = [];
   let remaining = MAX_DIFF_CHARS;
 
@@ -93,3 +97,17 @@ ${statusLine}
 ### Changed files:
 ${blocks.join("\n\n")}${extraFiles}`;
 }
+
+function buildRepairPrompt(error: string): string {
+  return `Your previous response failed validation:
+${error}
+
+Reply again with only the corrected JSON object: integer scores from 0 to 100 for "impact", "aiLeverage" and "quality", and a "summary" of one or two sentences.`;
+}
+
+export const scoreV1: ScoringPrompt = {
+  version: VERSION,
+  system: SYSTEM_PROMPT,
+  buildUserPrompt,
+  buildRepairPrompt,
+};

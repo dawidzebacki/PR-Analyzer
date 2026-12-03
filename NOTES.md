@@ -26,6 +26,7 @@ Will be distilled into README sections (Design Decisions, AI Usage, What I'd Do 
 - feat/llm-providers: Raised analysis timeout to 280s (function limit 300s) — five PRs on Groq's free tier took 55s in a live run because of tokens-per-minute waits
 - feat/structured-output: One invalid answer gets one repair call with the validation error; the total is always computed in code
 - feat/structured-output: A failed PR is listed separately and left out of totals instead of failing the whole analysis; partial results are not reused on re-analysis
+- feat/prompt-versioning: Released prompts are frozen by a hash of everything the model receives, so a stored version id always means the same prompt
 
 ## Issues & Fixes
 

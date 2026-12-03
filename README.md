@@ -77,6 +77,8 @@ total = impact * 0.35 + aiLeverage * 0.25 + quality * 0.40
 
 **Weight rationale:** Quality dominates (0.40) because code ultimately has to be good — a high-impact PR that breaks the build is worth less than a clean one. Impact is close behind (0.35) because PRs should deliver business value. AI-Leverage (0.25) is a bonus for skillful AI use without being decisive — it rewards good practice without penalizing repos that don't use AI.
 
+**Versioned prompts:** each prompt lives in its own file under `src/prompts/` with a version id that is stored on every scored PR. Released versions are frozen by a fingerprint test; a change means a new file.
+
 **State-aware prompts:** scoring works on **merged AND open PRs**. The prompt branch adapts: open PRs are scored on intent and current state (no merge guarantee), merged PRs are scored on shipped impact. This lets you analyze active development, not just history.
 
 ---

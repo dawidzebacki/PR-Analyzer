@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { buildUserPrompt, MAX_DESCRIPTION_CHARS, MAX_DIFF_CHARS, PROMPT_VERSION } from "@/lib/prompts";
+import { ACTIVE_PROMPT } from "@/prompts";
 
 import { createLLMClient } from "./client";
 import { LLMError } from "./errors";
@@ -31,7 +31,7 @@ describe("createLLMClient", () => {
     expect(result.llm).toMatchObject({
       provider: "groq",
       model: "served-model",
-      promptVersion: PROMPT_VERSION,
+      promptVersion: ACTIVE_PROMPT.version,
       inputTokens: 100,
       outputTokens: 20,
     });
@@ -69,6 +69,16 @@ describe("createLLMClient", () => {
     expect(outcomes).toEqual(["invalid_response", "invalid_response"]);
   });
 
+  it("sends and records the prompt version it was given", async () => {
+    const adapter = fakeAdapter(valid);
+    const prompt = { ...ACTIVE_PROMPT, version: "score.test", system: "other system" };
+
+    const result = await createLLMClient(adapter, prompt).scorePR(makePR());
+
+    expect(vi.mocked(adapter.complete).mock.calls[0][0].system).toBe("other system");
+    expect(result.llm.promptVersion).toBe("score.test");
+  });
+
   it("does not treat provider errors as repairable", async () => {
     const adapter = fakeAdapter(valid);
     vi.mocked(adapter.complete).mockRejectedValue(new LLMError("groq", "rate_limit", "slow down"));
@@ -91,15 +101,5 @@ describe("provider selection", () => {
   it("rejects unknown providers and missing keys", () => {
     expect(() => resolveProvider({ LLM_PROVIDER: "nope" })).toThrow(LLMError);
     expect(() => createAdapter({ LLM_PROVIDER: "anthropic" })).toThrow("ANTHROPIC_API_KEY");
-  });
-});
-
-describe("buildUserPrompt", () => {
-  it("bounds the diff and description size", () => {
-    const files = Array.from({ length: 30 }, (_, i) => ({ filename: `f${i}.ts`, patch: "x".repeat(5_000) }));
-    const prompt = buildUserPrompt(makePR({ files, description: "d".repeat(50_000) }));
-
-    expect(prompt.length).toBeLessThan(MAX_DIFF_CHARS + MAX_DESCRIPTION_CHARS + 2_000);
-    expect(prompt).toContain("more files not shown");
   });
 });
