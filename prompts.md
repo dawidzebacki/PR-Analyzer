@@ -10,7 +10,7 @@ The development prompts here are paraphrased from real conversations — exact w
 
 **Context:** This is the prompt sent to Groq (`llama-3.3-70b-versatile`) on every analysis. It defines the full scoring contract: dimensions, score bands, response shape, and constraints. It went through several iterations before being stable enough to ship — earlier versions were too vague (model returned floats or strings), too verbose (truncated by context), or didn't pin the JSON shape (Groq's JSON mode requires a top-level object, not an array, so a wrapper key was added).
 
-**Prompt** (excerpt — full text in `src/lib/prompts.ts`):
+**Prompt** (excerpt — full text of the current version in `src/prompts/score.v1.ts`):
 
 ```
 You are an expert code reviewer analyzing GitHub pull requests. Score each PR
