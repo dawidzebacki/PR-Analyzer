@@ -55,8 +55,17 @@ providers, or Claude may be favoured.
 
 ## Reviewing labels
 
-For each line in `dataset.jsonl`: open the PR, adjust the ranges and reason, then set
-`needs_human_review` to `false`. Re-score saved results with `--rescore`.
+```bash
+bun run eval:review
+```
+
+For each draft case it shows the PR title, size, files, a diff excerpt and the current ranges, then
+lets you accept, edit ranges and reason, view more, skip or quit. Accepting sets
+`needs_human_review: false` and `reviewed_at`. Progress is saved after every accepted case. Model
+scores are not shown, so they cannot anchor the judgement.
+
+Afterwards, update saved results without model calls with `--rescore`. Every report lists error and
+in-range figures **separately for reviewed and draft labels**.
 
 ## Dataset limits
 

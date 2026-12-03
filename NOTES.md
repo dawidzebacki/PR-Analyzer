@@ -29,6 +29,7 @@ Will be distilled into README sections (Design Decisions, AI Usage, What I'd Do 
 - feat/prompt-versioning: Released prompts are frozen by a hash of everything the model receives, so a stored version id always means the same prompt
 - feat/evals: PR snapshots are committed, so eval runs are reproducible and need no GitHub calls
 - feat/evals: The harness disables SDK retries and paces itself, so latency excludes rate-limit waiting
+- feat/eval-review: The review tool hides model scores to avoid anchoring, and strips control characters from PR text before printing it
 
 ## Issues & Fixes
 

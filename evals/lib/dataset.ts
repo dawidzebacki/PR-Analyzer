@@ -9,7 +9,8 @@ const rangeSchema = z
   .tuple([z.number().int().min(0).max(100), z.number().int().min(0).max(100)])
   .refine(([low, high]) => low <= high, { error: "range must be [low, high]" });
 
-export const evalCaseSchema = z.object({
+export const evalCaseSchema = z
+  .object({
   repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
   pr: z.number().int().positive(),
   tags: z.array(z.string()),
@@ -17,9 +18,14 @@ export const evalCaseSchema = z.object({
   reason: z.string().min(1),
   /** True until a person has checked the labels. Draft labels are not ground truth. */
   needs_human_review: z.boolean(),
+  /** Set when a person accepts the labels. */
+  reviewed_at: z.iso.datetime().optional(),
   /** Member of the 10-PR subset used for the stability runs and the CI gate. */
   subset: z.boolean(),
-});
+  })
+  .refine((c) => c.needs_human_review === (c.reviewed_at === undefined), {
+    error: "reviewed_at must be set exactly when needs_human_review is false",
+  });
 
 export type EvalCase = z.infer<typeof evalCaseSchema>;
 
@@ -44,6 +50,12 @@ export function parseDataset(text: string): EvalCase[] {
   return cases;
 }
 
-export function loadDataset(path = "evals/dataset.jsonl"): EvalCase[] {
+export function serializeDataset(cases: EvalCase[]): string {
+  return cases.map((c) => `${JSON.stringify(c)}\n`).join("");
+}
+
+export const DATASET_PATH = "evals/dataset.jsonl";
+
+export function loadDataset(path = DATASET_PATH): EvalCase[] {
   return parseDataset(readFileSync(path, "utf8"));
 }
