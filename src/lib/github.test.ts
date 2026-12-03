@@ -141,6 +141,30 @@ function mockFetchResponse(body: unknown, status = 200, headers: Record<string, 
   } as Response;
 }
 
+// Mirrors the real API: only the single-PR endpoint returns the size fields.
+function mockGitHub(
+  pulls: ReturnType<typeof mockPR>[],
+  files: ReturnType<typeof mockFile>[],
+) {
+  return vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+    const url = input instanceof Request ? input.url : String(input);
+    if (url.includes("/pulls?")) {
+      const list = pulls.map((pr) => ({
+        ...pr,
+        additions: undefined,
+        deletions: undefined,
+        changed_files: undefined,
+      }));
+      return Promise.resolve(mockFetchResponse(list));
+    }
+    if (url.includes("/files")) return Promise.resolve(mockFetchResponse(files));
+    const detail = pulls.find((pr) => url.endsWith(`/pulls/${pr.number}`));
+    return Promise.resolve(
+      detail ? mockFetchResponse(detail) : mockFetchResponse({}, 404),
+    );
+  });
+}
+
 // --- fetchPRs ---
 
 describe("fetchPRs", () => {
@@ -152,12 +176,7 @@ describe("fetchPRs", () => {
     const pulls = [mockPR(1, { merged: true }), mockPR(2, { merged: false }), mockPR(3, { merged: true })];
     const files = [mockFile("src/index.ts"), mockFile("src/utils.ts")];
 
-    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
-      const url = input instanceof Request ? input.url : String(input);
-      if (url.includes("/pulls?")) return Promise.resolve(mockFetchResponse(pulls));
-      if (url.includes("/files")) return Promise.resolve(mockFetchResponse(files));
-      return Promise.resolve(mockFetchResponse({}, 404));
-    });
+    mockGitHub(pulls, files);
 
     const result = await fetchPRs("owner", "repo", { scope: "merged" });
 
@@ -168,6 +187,7 @@ describe("fetchPRs", () => {
     expect(result[0].mergedAt).toBe("2026-01-01T00:00:00Z");
     expect(result[0].state).toBe("closed");
     expect(result[0].files).toHaveLength(2);
+    expect(result[0]).toMatchObject({ filesChanged: 2, additions: 10, deletions: 5 });
     expect(result[1].number).toBe(3);
   });
 
@@ -178,12 +198,7 @@ describe("fetchPRs", () => {
     ];
     const files = [mockFile("file.ts")];
 
-    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
-      const url = input instanceof Request ? input.url : String(input);
-      if (url.includes("/pulls?")) return Promise.resolve(mockFetchResponse(pulls));
-      if (url.includes("/files")) return Promise.resolve(mockFetchResponse(files));
-      return Promise.resolve(mockFetchResponse({}, 404));
-    });
+    mockGitHub(pulls, files);
 
     const result = await fetchPRs("owner", "repo", { scope: "open" });
 
@@ -201,12 +216,7 @@ describe("fetchPRs", () => {
     ];
     const files = [mockFile("file.ts")];
 
-    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
-      const url = input instanceof Request ? input.url : String(input);
-      if (url.includes("/pulls?")) return Promise.resolve(mockFetchResponse(pulls));
-      if (url.includes("/files")) return Promise.resolve(mockFetchResponse(files));
-      return Promise.resolve(mockFetchResponse({}, 404));
-    });
+    mockGitHub(pulls, files);
 
     const result = await fetchPRs("owner", "repo", {
       scope: "merged",
@@ -221,12 +231,7 @@ describe("fetchPRs", () => {
     const pulls = [mockPR(1, { title: "feat(api): endpoint" })];
     const files = [mockFile("file.ts")];
 
-    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
-      const url = input instanceof Request ? input.url : String(input);
-      if (url.includes("/pulls?")) return Promise.resolve(mockFetchResponse(pulls));
-      if (url.includes("/files")) return Promise.resolve(mockFetchResponse(files));
-      return Promise.resolve(mockFetchResponse({}, 404));
-    });
+    mockGitHub(pulls, files);
 
     const result = await fetchPRs("owner", "repo", { scope: "merged", typeFilter: ["feat"] });
     expect(result).toHaveLength(1);
@@ -236,12 +241,7 @@ describe("fetchPRs", () => {
     const pulls = Array.from({ length: 30 }, (_, i) => mockPR(i + 1, { merged: true }));
     const files = [mockFile("file.ts")];
 
-    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
-      const url = input instanceof Request ? input.url : String(input);
-      if (url.includes("/pulls?")) return Promise.resolve(mockFetchResponse(pulls));
-      if (url.includes("/files")) return Promise.resolve(mockFetchResponse(files));
-      return Promise.resolve(mockFetchResponse({}, 404));
-    });
+    mockGitHub(pulls, files);
 
     const result = await fetchPRs("owner", "repo", { scope: "merged" });
     expect(result).toHaveLength(MAX_PRS_TO_ANALYZE);
@@ -300,12 +300,7 @@ describe("fetchPRs", () => {
   it("passes Authorization header when token provided", async () => {
     const pulls = [mockPR(1, { merged: true })];
     const files = [mockFile("file.ts")];
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
-      const url = input instanceof Request ? input.url : String(input);
-      if (url.includes("/pulls?")) return Promise.resolve(mockFetchResponse(pulls));
-      if (url.includes("/files")) return Promise.resolve(mockFetchResponse(files));
-      return Promise.resolve(mockFetchResponse({}, 404));
-    });
+    const fetchSpy = mockGitHub(pulls, files);
 
     await fetchPRs("owner", "repo", { scope: "merged" }, "ghp_test123");
 

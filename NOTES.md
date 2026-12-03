@@ -20,12 +20,16 @@ Will be distilled into README sections (Design Decisions, AI Usage, What I'd Do 
 - feat/dashboard-export-share: PNG badge canvas uses hex literals instead of design tokens — canvas has no Tailwind; values copied from CLAUDE.md token table
 - fix/code-review-pass: Renamed `repoScore` → `totalScore` ("Total Score") — we analyze max ~5 PRs, not the whole repo, so "Repository Score" was misleading
 - fix/code-review-pass: Equal-height tile pattern uses `h-full` on grid child + `flex flex-col` + `mt-auto` on the element to push to bottom — applied to ScoringDimensions (rings) and ScoreBreakdown (descriptions); easy to regress if `h-full` gets dropped
+- fix/baseline: Switched Groq model to openai/gpt-oss-120b — llama-3.3-70b-versatile was shut down for free/developer tiers on 2026-08-16
 
 ## Issues & Fixes
 
 <!-- Things that broke, what you tried, what worked -->
 - PR#17: LLMScoringResponse type was missing `number` field — tsc caught it, added to types/scoring.ts
 - feat/single-pr-analysis: Groq JSON mode requires an object response, not a bare array — wrapped LLM output as `{ "prs": [...] }` and unwrap in parser
+- fix/baseline: GitHub's PR list endpoint omits additions/deletions/changed_files — repo mode now loads each PR individually
+- fix/baseline: `next build` failed without GROQ_API_KEY because the SDK client was created at import time — now created on first use
+- fix/baseline: With gpt-oss-120b, scoring 5 PRs in one request can exceed Groq's 8K tokens/min limit (HTTP 413) — to be fixed by per-PR scoring
 
 ## AI Observations
 

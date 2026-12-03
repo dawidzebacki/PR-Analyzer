@@ -36,7 +36,7 @@
       "typescript": "TypeScript",
       "tailwind": "Tailwind CSS",
       "framerMotion": "Framer Motion",
-      "groq": "Groq + Llama",
+      "groq": "Groq + gpt-oss",
       "vercel": "Vercel"
     }
   },

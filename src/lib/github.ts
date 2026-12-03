@@ -178,7 +178,8 @@ export async function fetchPRs(
     throw new NoPullRequestsError(owner, repo);
   }
 
-  return Promise.all(filtered.map((pr) => parsePR(owner, repo, pr, token)));
+  // The list endpoint omits additions, deletions and changed_files, so load each PR.
+  return Promise.all(filtered.map((pr) => fetchPR(owner, repo, pr.number, token)));
 }
 
 // --- Single PR fetch ---
@@ -189,12 +190,21 @@ export async function fetchSinglePR(
   prNumber: number,
   token?: string,
 ): Promise<ParsedPR[]> {
+  return [await fetchPR(owner, repo, prNumber, token)];
+}
+
+async function fetchPR(
+  owner: string,
+  repo: string,
+  prNumber: number,
+  token?: string,
+): Promise<ParsedPR> {
   const pr = await githubFetch<GitHubPullRequest>(
     `/repos/${owner}/${repo}/pulls/${prNumber}`,
     { owner, repo, prNumber, token },
   );
 
-  return [await parsePR(owner, repo, pr, token)];
+  return parsePR(owner, repo, pr, token);
 }
 
 // --- Parse a single PR with its files ---

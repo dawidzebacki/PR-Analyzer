@@ -13,8 +13,15 @@ import { SCORING_SYSTEM_PROMPT, buildUserPrompt } from "./prompts";
 
 // --- Groq client ---
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY! });
-const MODEL = "llama-3.3-70b-versatile";
+const MODEL = "openai/gpt-oss-120b";
+
+let groqClient: Groq | undefined;
+
+// Created on first use: the SDK throws without an API key, which would break `next build`.
+function getGroqClient(): Groq {
+  groqClient ??= new Groq({ apiKey: process.env.GROQ_API_KEY });
+  return groqClient;
+}
 
 // --- Validation ---
 
@@ -45,7 +52,7 @@ function calculateTotal(impact: number, aiLeverage: number, quality: number): nu
 async function callLLM(prs: ParsedPR[]): Promise<LLMScoringResponse[]> {
   const userPrompt = buildUserPrompt(prs);
 
-  const completion = await groq.chat.completions.create({
+  const completion = await getGroqClient().chat.completions.create({
     model: MODEL,
     response_format: { type: "json_object" },
     messages: [
