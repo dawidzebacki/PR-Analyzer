@@ -13,6 +13,7 @@ node_modules/
 
 # eval progress of unfinished runs
 /evals/.partial
+/evals/dataset.jsonl.tmp
 
 # next.js
 .next/

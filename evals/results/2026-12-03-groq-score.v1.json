@@ -29,6 +29,38 @@
       "quality": 0.9,
       "overall": 0.725
     },
+    "labels": {
+      "reviewed": {
+        "cases": 0,
+        "mae": {
+          "impact": null,
+          "aiLeverage": null,
+          "quality": null,
+          "total": null
+        },
+        "inRange": {
+          "impact": null,
+          "aiLeverage": null,
+          "quality": null,
+          "overall": null
+        }
+      },
+      "draft": {
+        "cases": 40,
+        "mae": {
+          "impact": 13.91,
+          "aiLeverage": 8.21,
+          "quality": 5.59,
+          "total": 8.4
+        },
+        "inRange": {
+          "impact": 0.4,
+          "aiLeverage": 0.875,
+          "quality": 0.9,
+          "overall": 0.725
+        }
+      }
+    },
     "stability": {
       "cases": 10,
       "runs": 3,

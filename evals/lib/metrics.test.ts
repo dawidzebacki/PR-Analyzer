@@ -59,6 +59,15 @@ describe("computeMetrics", () => {
     expect(m.inRange.overall).toBeCloseTo(0.833, 3);
   });
 
+  it("reports reviewed and draft labels separately", () => {
+    const mixed = [cases[0], { ...cases[1], needs_human_review: false, reviewed_at: "2026-12-03T00:00:00.000Z" }];
+    const m = computeMetrics(mixed, records);
+
+    expect(m.labels.draft).toMatchObject({ cases: 1, mae: { impact: 0 } });
+    expect(m.labels.reviewed).toMatchObject({ cases: 1, mae: { impact: 40 } });
+    expect(computeMetrics(cases, records).labels.reviewed).toMatchObject({ cases: 0, mae: { impact: null } });
+  });
+
   it("separates first-try validity from validity after repair", () => {
     const failed = record(2, 2, 0, { outcome: "invalid_response", scores: undefined, attempts: 2 });
     const refused = record(2, 3, 0, { outcome: "refusal", scores: undefined });

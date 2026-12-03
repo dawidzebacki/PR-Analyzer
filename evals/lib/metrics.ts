@@ -21,6 +21,16 @@ type Scored = Dimension | "total";
 
 const SCORED: Scored[] = [...DIMENSIONS, "total"];
 
+/** Agreement with expected ranges, for one group of cases. */
+export interface Agreement {
+  /** Cases in the group that have a scored first run. */
+  cases: number;
+  /** Mean absolute error against the midpoint of each expected range, first run only. */
+  mae: Record<Scored, number | null>;
+  /** Share of first-run scores inside the expected range. */
+  inRange: Record<Dimension | "overall", number | null>;
+}
+
 export interface Metrics {
   cases: number;
   calls: number;
@@ -28,10 +38,10 @@ export interface Metrics {
   firstAttemptValidity: number | null;
   /** Share of calls with a valid score after the repair retry. */
   schemaValidity: number | null;
-  /** Mean absolute error against the midpoint of each expected range, first run only. */
-  mae: Record<Scored, number | null>;
-  /** Share of first-run scores inside the expected range. */
-  inRange: Record<Dimension | "overall", number | null>;
+  /** All cases together. Mixes reviewed and draft labels; use `labels` to judge accuracy. */
+  mae: Agreement["mae"];
+  inRange: Agreement["inRange"];
+  labels: { reviewed: Agreement; draft: Agreement };
   /** Mean over cases of the sample standard deviation across repeated runs. */
   stability: { cases: number; runs: number; stdDev: Record<Scored, number | null> };
   latencyMs: { p50: number | null; p95: number | null };
@@ -75,16 +85,7 @@ function byScore<T>(build: (key: Scored) => T): Record<Scored, T> {
   return Object.fromEntries(SCORED.map((k) => [k, build(k)])) as Record<Scored, T>;
 }
 
-export function computeMetrics(cases: EvalCase[], records: RunRecord[]): Metrics {
-  const known = new Map(cases.map((c) => [caseId(c), c]));
-  const relevant = records.filter((r) => known.has(r.id));
-  const ok = relevant.filter((r) => r.outcome === "ok" && r.scores);
-  const first = ok.filter((r) => r.run === 1);
-
-  // Refusals and oversized requests are not schema failures, so they are left out of validity.
-  const judged = relevant.filter((r) => r.outcome === "ok" || r.outcome === "invalid_response");
-  const share = (n: number, d: number) => (d ? round(n / d) : null);
-
+function agreement(first: RunRecord[], known: Map<string, EvalCase>): Agreement {
   const errors = byScore((key) =>
     first.map((r) => Math.abs(r.scores![key] - midpoints(known.get(r.id)!)[key])),
   );
@@ -93,6 +94,35 @@ export function computeMetrics(cases: EvalCase[], records: RunRecord[]): Metrics
       const [low, high] = known.get(r.id)!.expected[d];
       return r.scores![d] >= low && r.scores![d] <= high;
     }).length;
+
+  return {
+    cases: first.length,
+    mae: byScore((key) => round(mean(errors[key]), 2)),
+    inRange: {
+      impact: share(hits("impact"), first.length),
+      aiLeverage: share(hits("aiLeverage"), first.length),
+      quality: share(hits("quality"), first.length),
+      overall: share(DIMENSIONS.reduce((s, d) => s + hits(d), 0), first.length * DIMENSIONS.length),
+    },
+  };
+}
+
+function share(n: number, d: number): number | null {
+  return d ? round(n / d) : null;
+}
+
+export function computeMetrics(cases: EvalCase[], records: RunRecord[]): Metrics {
+  const known = new Map(cases.map((c) => [caseId(c), c]));
+  const relevant = records.filter((r) => known.has(r.id));
+  const ok = relevant.filter((r) => r.outcome === "ok" && r.scores);
+  const first = ok.filter((r) => r.run === 1);
+
+  // Refusals and oversized requests are not schema failures, so they are left out of validity.
+  const judged = relevant.filter((r) => r.outcome === "ok" || r.outcome === "invalid_response");
+
+  const all = agreement(first, known);
+  const labelled = (draft: boolean) =>
+    agreement(first.filter((r) => known.get(r.id)!.needs_human_review === draft), known);
 
   const repeated = new Map<string, PRScore[]>();
   for (const r of ok) repeated.set(r.id, [...(repeated.get(r.id) ?? []), r.scores!]);
@@ -103,13 +133,9 @@ export function computeMetrics(cases: EvalCase[], records: RunRecord[]): Metrics
     calls: relevant.length,
     firstAttemptValidity: share(judged.filter((r) => r.outcome === "ok" && r.attempts === 1).length, judged.length),
     schemaValidity: share(judged.filter((r) => r.outcome === "ok").length, judged.length),
-    mae: byScore((key) => round(mean(errors[key]), 2)),
-    inRange: {
-      impact: share(hits("impact"), first.length),
-      aiLeverage: share(hits("aiLeverage"), first.length),
-      quality: share(hits("quality"), first.length),
-      overall: share(DIMENSIONS.reduce((s, d) => s + hits(d), 0), first.length * DIMENSIONS.length),
-    },
+    mae: all.mae,
+    inRange: all.inRange,
+    labels: { reviewed: labelled(false), draft: labelled(true) },
     stability: {
       cases: groups.length,
       runs: groups.length ? Math.max(...groups.map((g) => g.length)) : 0,
