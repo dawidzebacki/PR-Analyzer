@@ -36,13 +36,13 @@ Open [http://localhost:3000](http://localhost:3000).
 **UI:** Tailwind CSS 4 (CSS-based `@theme` config) · Framer Motion · Lucide icons · Recharts
 **Data / forms:** TanStack Query v5 · React Hook Form · Zod v4
 **i18n:** next-intl (prefix routing, EN + PL)
-**LLM:** Groq (`openai/gpt-oss-120b`, JSON mode)
+**LLM:** Groq (`openai/gpt-oss-120b`, JSON mode) by default; Gemini and Claude adapters behind the same interface
 **Tooling:** Storybook 10 (`@storybook/nextjs-vite`) · Vitest · Playwright · ESLint 9
 **Deploy:** Vercel
 
 **Why these choices:** Next.js 16 + App Server Components keeps the initial bundle small and lets API routes live in the same project — ideal for a GitHub-API-fronting tool. Tailwind v4's `@theme` directive removes the `tailwind.config.ts` boilerplate and keeps design tokens colocated with global CSS. Bun replaced npm/pnpm purely for install/dev-server speed.
 
-**LLM journey:** Started on Anthropic Claude Sonnet (best-in-class reasoning, but required paid credits up-front for a take-home demo). Switched to **Gemini 2.0 Flash** for its free tier (PR#19), then to **Groq** running Llama 3.3 70B (`feat/single-pr-analysis`) — Groq's inference is dramatically faster (sub-second per PR), has a generous free tier, and supports JSON mode natively. End-to-end repo analysis dropped from ~30s to ~5s.
+**LLM journey:** Started on Anthropic Claude Sonnet (best-in-class reasoning, but required paid credits up-front for a take-home demo). Switched to **Gemini 2.0 Flash** for its free tier (PR#19), then to **Groq** (`feat/single-pr-analysis`) for fast inference, a free tier and native JSON mode. The first Groq model, Llama 3.3 70B, was later retired from that tier and replaced by `openai/gpt-oss-120b`.
 
 ---
 
@@ -54,7 +54,7 @@ This project was built almost entirely with **Claude Code** (VS Code extension a
 - **MCP GitHub server** for branch creation, PR open/merge, and review fetch — replaces shelling out to `gh` and lets the agent reason about repo state directly.
 - **Custom slash commands** in `.claude/commands/` codify recurring workflows: `/review` (lint + tsc + build before commit), `/create-pr` (self-review, push, open PR with template), `/new-component`, `/new-hook`, `/new-api-route`, `/new-translation`, `/test`.
 - **Persistent memory** in `~/.claude/.../memory/` captures stable preferences (e.g. "always run /review before commit", "use `mcp__github__*` not `gh` CLI", "Zod v4 API") so the agent stays consistent across sessions.
-- **Groq's Llama 3.3 70B** powers the production scoring engine — Claude is the developer-side tool, Groq is the runtime-side tool. Different latency/cost trade-offs justify different models.
+- **Groq** powers the production scoring engine — Claude is the developer-side tool, Groq is the runtime-side tool. Different latency/cost trade-offs justify different models.
 - **CLAUDE.md** at repo root encodes design tokens, conventions, and scoring weights — the agent reads it on every conversation, eliminating "remind me of the color palette" rounds.
 
 The split — Claude for development, Groq for inference — let me iterate on UX with a strong reasoning model while shipping a runtime that's cheap and fast.
@@ -83,6 +83,86 @@ total = impact * 0.35 + aiLeverage * 0.25 + quality * 0.40
 
 ---
 
+## How It Works
+
+```mermaid
+flowchart LR
+  UI[Browser] -->|repo or PR URL| API["/api/analyze"]
+  API --> Cache{in-memory cache<br/>TTL 1 h}
+  Cache -->|miss| GH[GitHub API<br/>metadata and diffs]
+  GH --> Prompt[versioned prompt<br/>src/prompts]
+  Prompt --> Client[LLM client]
+  Client --> Adapter[provider adapter<br/>Groq / Gemini / Claude]
+  Adapter --> Valid{Zod validation}
+  Valid -->|invalid, once| Client
+  Valid -->|valid| Total[total computed in code]
+  Valid -->|invalid twice| Failed[PR listed as not scored]
+  Total --> UI
+  Failed --> UI
+```
+
+1. **Fetch.** The API route loads PR metadata and changed files from GitHub.
+2. **Build the prompt.** Each PR is scored in its own call. Description and diff are truncated to fixed limits so a request fits free-tier token budgets. PR text is written by strangers, so it is input to be judged, not trusted.
+3. **Call a provider.** Every provider implements the same small `LLMAdapter` interface (`src/lib/llm`). `LLM_PROVIDER` selects one; the rest of the app does not know which.
+4. **Validate.** The reply is parsed and checked against a Zod schema. An invalid reply gets one repair call that includes the validation error. The weighted total is never taken from the model.
+5. **Degrade gracefully.** A PR that still fails is shown separately and left out of the totals. Only configuration or authentication errors abort the whole analysis.
+6. **Observe.** Each model call writes one structured JSON log line (provider, model, prompt version, latency, tokens), and the same metadata is stored on the result.
+
+### Prompt versioning
+
+A released prompt is frozen: a test hashes everything the model receives and fails if it changes. Improving the prompt means adding `score.v2.ts`, so a stored version id always means the same input and eval runs can be compared.
+
+---
+
+## Evaluation
+
+```mermaid
+flowchart LR
+  Data[dataset.jsonl<br/>40 PRs with expected ranges] --> Run[bun run eval]
+  Snap[committed PR snapshots] --> Run
+  Run --> Scorer[same LLM client<br/>as production]
+  Scorer --> Partial[progress saved<br/>after every call]
+  Partial --> Metrics[metrics]
+  Metrics --> Result[evals/results/*.json]
+```
+
+`bun run eval` answers "did a change to the prompt, model or code make scoring better or worse?" with numbers instead of impressions.
+
+| Metric | Question it answers |
+| --- | --- |
+| Schema validity | How often does the model return usable output, first try and after repair? |
+| Mean absolute error | How far are scores from the expected ranges? |
+| In-range share | How often does a score land inside its expected range? |
+| Standard deviation over 3 runs | Does the same PR get the same score twice? |
+| Latency p50 / p95 | How long does one PR take, typically and in the bad case? |
+| Tokens and cost per PR | What would this cost at list price? |
+
+Snapshots keep inputs identical between runs. The harness paces itself to the provider's token limit, retries rate limits without counting them against the model, and resumes after a daily quota.
+
+### Latest results
+
+Groq `openai/gpt-oss-120b`, prompt `score.v1`, 40 PRs, 60 calls, 2026-12-03. Source: [evals/results/2026-12-03-groq-score.v1.json](evals/results/2026-12-03-groq-score.v1.json).
+
+| Metric | Impact | AI-Leverage | Quality | Total |
+| --- | --- | --- | --- | --- |
+| Mean absolute error (points) | 13.91 | 8.21 | 5.59 | 8.4 |
+| Inside expected range | 40.0% | 87.5% | 90.0% | n/a |
+| Std dev over 3 runs, 10 PRs (points) | 3.36 | 4.1 | 2.42 | 2.15 |
+
+| Metric | Value |
+| --- | --- |
+| Schema validity, first try / after repair | 100.0% / 100.0% |
+| In range, all dimensions | 72.5% |
+| Latency p50 / p95 | 1137 ms / 2046 ms |
+| Tokens per PR, input / output | 2630 / 299 |
+| Estimated list-price cost per PR | $0.00108 |
+
+Impact is the weakest dimension: on 24 of 40 PRs the first-run score is above the draft range and on none below it. Until the labels are reviewed, it is open whether the model is generous or the drafts are strict.
+
+**The expected ranges are unreviewed drafts** (40 of 40 cases), so error and in-range figures measure agreement with those drafts, not accuracy against human judgement. Details, labelling rules and dataset limits: [evals/README.md](evals/README.md).
+
+---
+
 ## Features
 
 - **Repo analysis** — paste any public GitHub URL, pick a scope (merged / open / closed / all) and type filter (feat / fix / chore / etc.) via a dialog, get a full dashboard.
@@ -99,7 +179,7 @@ total = impact * 0.35 + aiLeverage * 0.25 + quality * 0.40
 
 Distilled from `NOTES.md`:
 
-- **Groq over Anthropic / Gemini** — Groq's free tier + sub-second inference + native JSON mode beat Claude (paid only) and Gemini (slower, less reliable JSON enforcement). Demo-friendly, production-shippable.
+- **Groq as the default provider** — free tier, fast inference and native JSON mode. All three adapters stay swappable; a measured comparison is still to come.
 - **Max 5 PRs (was 20)** — lower MAX keeps the prompt under model context, the response quality higher, and cost predictable. Single-PR mode covers deep-dive cases that the old `MAX=20` was trying to serve.
 - **Scope dialog instead of "always merged"** — early versions only scored merged PRs, which under-served repos with active open work or maintainer-style repos. The dialog makes the scope an explicit user choice.
 - **Single PR mode** — added so a developer can validate "is this PR good?" before requesting review, separately from scoring a whole repo.
