@@ -1,0 +1,21 @@
+{
+  "fetchedAt": "2026-12-03T14:46:12.098Z",
+  "pr": {
+    "number": 6791,
+    "headSha": "b436e9caafa9146974e9074b83f4615fe0199422",
+    "title": "docs: trim the zod/mini recursive union note to its advice",
+    "author": "colinhacks",
+    "description": "Drops the explanation from the note about recursive unions in Zod Mini, keeping the advice.\n",
+    "mergedAt": "2026-12-02T17:10:11Z",
+    "state": "closed",
+    "filesChanged": 1,
+    "additions": 1,
+    "deletions": 1,
+    "files": [
+      {
+        "filename": "packages/docs/content/api.mdx",
+        "patch": "@@ -1645,7 +1645,7 @@ result.subcategories[0] === result; // true\n </Tab>\n </Tabs>\n \n-Register the memoizer in Zod Mini for a recursive `z.union()` as well, or use `z.discriminatedUnion()`. Otherwise every option parses the same children again, so parse time doubles with each level.\n+Register the memoizer in Zod Mini for a recursive `z.union()` as well, or use `z.discriminatedUnion()`.\n \n You can also represent *mutually recursive types*:\n "
+      }
+    ]
+  }
+}

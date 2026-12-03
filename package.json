@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
+    "eval": "bun evals/run.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

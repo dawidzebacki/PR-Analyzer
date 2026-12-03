@@ -1,0 +1,37 @@
+{
+  "fetchedAt": "2026-12-03T14:46:00.872Z",
+  "pr": {
+    "number": 24303,
+    "headSha": "2d4848163899fb490dc0b6bba06c47e116a6260f",
+    "title": "fix(asset): transform new URL() and workers when comments sit between the arguments",
+    "author": "realcgcristi",
+    "description": "fixes #24160\n\nvite 8 stopped transforming `new URL(..., import.meta.url)` when a comment sits between the arguments, which is what the `// @ts-ignore` in the report looks like. the matcher wanted `\\s*,` there, so anything that is not whitespace skipped the whole expression and the build left it alone\nthe worker matcher has the same shape and the same hole\n\nboth now accept whitespace and comments between the arguments through a shared `argsSep` fragment in utils, for block and line comments, in any of the gaps between the url, the comma and `import.meta.url`\nonly the matcher changed, the transform itself is untouched\n\n`@vite-ignore` is matched across the whole expression now, so a comment placed after the url still opts out\n",
+    "mergedAt": null,
+    "state": "open",
+    "filesChanged": 5,
+    "additions": 46,
+    "deletions": 6,
+    "files": [
+      {
+        "filename": "packages/vite/src/node/__tests__/plugins/assetImportMetaUrl.spec.ts",
+        "patch": "@@ -43,6 +43,28 @@ describe('assetImportMetaUrlPlugin', async () => {\n     )\n   })\n \n+  test('comment between the arguments', async () => {\n+    expect(\n+      await transform(`new URL('./foo.png', /* c */ import.meta.url)`),\n+    ).toMatchInlineSnapshot(`\"new URL(\"/foo.png\", '' + import.meta.url)\"`)\n+  })\n+\n+  test('line comment between the arguments', async () => {\n+    expect(\n+      await transform(\n+        `new URL(\\n  './foo.png',\\n  // @ts-ignore\\n  import.meta.url,\\n)`,\n+      ),\n+    ).toMatchInlineSnapshot(`\"new URL(\"/foo.png\", '' + import.meta.url)\"`)\n+  })\n+\n+  test('vite-ignore after the url', async () => {\n+    expect(\n+      await transform(\n+        `new URL('./foo.png' /* @vite-ignore */, import.meta.url)`,\n+      ),\n+    ).toBeUndefined()\n+  })\n+\n   test('two variables', async () => {\n     expect(\n       await transform('new URL(`./foo/${dir}${file}.js`, import.meta.url)'),"
+      },
+      {
+        "filename": "packages/vite/src/node/__tests__/plugins/workerImportMetaUrl.spec.ts",
+        "patch": "@@ -31,6 +31,16 @@ describe('workerImportMetaUrlPlugin', async () => {\n     )\n   })\n \n+  test('comment between the arguments', async () => {\n+    expect(\n+      await transform(\n+        'new Worker(new URL(\"./worker.js\", /* c */ import.meta.url))',\n+      ),\n+    ).toMatchInlineSnapshot(\n+      `\"new Worker(new URL(/* @vite-ignore */ \"/worker.js?worker_file&type=classic\", '' + import.meta.url))\"`,\n+    )\n+  })\n+\n   test('with shared worker', async () => {\n     expect(\n       await transform("
+      },
+      {
+        "filename": "packages/vite/src/node/plugins/assetImportMetaUrl.ts",
+        "patch": "@@ -9,6 +9,7 @@ import { createBackCompatIdResolver } from '../idResolver'\n import type { ResolveIdFn } from '../idResolver'\n import type { Plugin } from '../plugin'\n import {\n+  argsSep,\n   injectQuery,\n   isDataUrl,\n   isParentDirectory,\n@@ -31,8 +32,10 @@ import { tryFsResolve } from './resolve'\n  * import.meta.glob('./dir/**.png', { eager: true, import: 'default' })[`./dir/${name}.png`]\n  * ```\n  */\n-export const assetImportMetaUrlRE: RegExp =\n-  /\\bnew\\s+URL\\s*\\(\\s*('[^']+'|\"[^\"]+\"|`[^`]+`)\\s*,\\s*import\\.meta\\.url\\s*(?:,\\s*)?\\)/dg\n+export const assetImportMetaUrlRE: RegExp = new RegExp(\n+  `\\\\bnew\\\\s+URL\\\\s*\\\\(\\\\s*('[^']+'|\"[^\"]+\"|\\`[^\\`]+\\`)${argsSep},${argsSep}import\\\\.meta\\\\.url${argsSep}(?:,${argsSep})?\\\\)`,\n+  'dg',\n+)\n \n export function assetImportMetaUrlPlugin(config: ResolvedConfig): Plugin {\n   const { publicDir } = config\n@@ -70,7 +73,7 @@ export function assetImportMetaUrlPlugin(config: ResolvedConfig): Plugin {\n         while ((match = re.exec(cleanString))) {\n           const [[startIndex, endIndex], [urlStart, urlEnd]] =\n             match.indices as Array<[number, number]>\n-          if (hasViteIgnoreRE.test(code.slice(startIndex, urlStart))) continue\n+          if (hasViteIgnoreRE.test(code.slice(startIndex, endIndex))) continue\n \n           const rawUrl = code.slice(urlStart, urlEnd)\n "
+      },
+      {
+        "filename": "packages/vite/src/node/plugins/workerImportMetaUrl.ts",
+        "patch": "@@ -9,7 +9,7 @@ import type { ResolvedConfig } from '../config'\n import { createBackCompatIdResolver } from '../idResolver'\n import type { ResolveIdFn } from '../idResolver'\n import type { Plugin } from '../plugin'\n-import { evalValue, transformStableResult } from '../utils'\n+import { argsSep, evalValue, transformStableResult } from '../utils'\n import { toOutputFilePathInJSForBundledDev } from './asset'\n import { hasViteIgnoreRE } from './importAnalysis'\n import type { InternalResolveOptions } from './resolve'\n@@ -187,8 +187,10 @@ async function getWorkerType(\n   return 'classic'\n }\n \n-export const workerImportMetaUrlRE: RegExp =\n-  /\\bnew\\s+(?:Worker|SharedWorker)\\s*\\(\\s*(new\\s+URL\\s*\\(\\s*('[^']+'|\"[^\"]+\"|`[^`]+`)\\s*,\\s*import\\.meta\\.url\\s*(?:,\\s*)?\\))/dg\n+export const workerImportMetaUrlRE: RegExp = new RegExp(\n+  `\\\\bnew\\\\s+(?:Worker|SharedWorker)\\\\s*\\\\(\\\\s*(new\\\\s+URL\\\\s*\\\\(\\\\s*('[^']+'|\"[^\"]+\"|\\`[^\\`]+\\`)${argsSep},${argsSep}import\\\\.meta\\\\.url${argsSep}(?:,${argsSep})?\\\\))`,\n+  'dg',\n+)\n \n export function workerImportMetaUrlPlugin(config: ResolvedConfig): Plugin {\n   let workerResolver: ResolveIdFn"
+      },
+      {
+        "filename": "packages/vite/src/node/utils.ts",
+        "patch": "@@ -290,6 +290,9 @@ export const isExternalUrl = (url: string): boolean => externalRE.test(url)\n export const dataUrlRE: RegExp = /^\\s*data:/i\n export const isDataUrl = (url: string): boolean => dataUrlRE.test(url)\n \n+// whitespace and comments, both allowed between call arguments\n+export const argsSep: string = String.raw`(?:\\s|\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n\\r]*)*`\n+\n export const virtualModuleRE: RegExp = /^virtual-module:.*/\n export const virtualModulePrefix = 'virtual-module:'\n "
+      }
+    ]
+  }
+}

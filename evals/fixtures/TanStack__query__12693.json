@@ -1,0 +1,49 @@
+{
+  "fetchedAt": "2026-12-03T14:46:18.657Z",
+  "pr": {
+    "number": 12693,
+    "headSha": "03069b86cf16bb03a4dd9575e143e64d0f77f72f",
+    "title": "chore(oxlint.config): update 'oxlint' to v1.95.0 and replace 'vitest-js/valid-expect' with the native 'vitest/valid-expect'",
+    "author": "sukvvon",
+    "description": "## 🎯 Changes\n\n- Update `oxlint` to `^1.95.0` and `oxlint-tsgolint` to `^7.0.2008`, which `oxlint` 1.95.0 requires as a peer.\n- Replace `vitest-js/valid-expect` with the native `vitest/valid-expect`. From 1.95.0 the native rule also reports a bare `expectTypeOf(x)` without a matcher, which was the reason for using the JS rule. The comment explaining that and the `'vitest/valid-expect': 'off'` line are removed. The rule now comes from `pluginVitest.configs.recommended.rules`.\n- Rename the 5 `oxlint-disable-next-line vitest-js/valid-expect` comments in the lit, preact, react, solid, and svelte `useQueries` type tests to `vitest/valid-expect`.\n- `pnpm-lock.yaml` is updated by `pnpm add`.\n\nThe other `vitest-js` rules stay, since the native plugin has no equivalent or checks less.\n\n## ✅ Checklist\n\n- [x] I have followed the steps in the [Contributing guide](https://github.com/TanStack/query/blob/main/CONTRIBUTING.md).\n- [x] I have tested code changes locally with `pnpm run test:pr`, or these tests do not apply to this pull request.\n- [x] I have followed the [AI contribution policy](https://github.com/TanStack/query/blob/main/AI_POLICY.md) and fully understand the code in this pull request, including any code generated with AI assistance.\n\n## 🚀 Release Impact\n\n- [ ] This change affects published code, and I have generated a [changeset](https://github.com/changesets/changesets/blob/main/docs/adding-a-changeset.md).\n- [x] This change is docs/CI/dev-only (no release).\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai -->\n\n<!-- coderabbit-ai-generated:v1 -->\n\n## Summary by CodeRabbit\n\n* **Chores**\n  * Updated code-quality tooling and aligned test lint settings with the current rules.\n  * No changes to application behavior or user-facing features are included in this update.\n\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->",
+    "mergedAt": "2026-11-25T05:34:38Z",
+    "state": "closed",
+    "filesChanged": 8,
+    "additions": 304,
+    "deletions": 307,
+    "files": [
+      {
+        "filename": "oxlint.config.ts",
+        "patch": "@@ -173,7 +173,6 @@ export default defineConfig({\n     {\n       files: ['**/*.spec.ts*', '**/*.test.ts*', '**/*.test-d.ts*'],\n       jsPlugins: [\n-        // Unlike the native rule, also checks `expectTypeOf` calls\n         { name: 'vitest-js', specifier: '@vitest/eslint-plugin' },\n         { name: 'jest-dom', specifier: 'eslint-plugin-jest-dom' },\n         { name: 'testing-library', specifier: 'eslint-plugin-testing-library' },\n@@ -237,7 +236,6 @@ export default defineConfig({\n         'vitest/require-mock-type-parameters': 'error',\n         'vitest/require-to-throw-message': 'error',\n         'vitest/require-top-level-describe': 'error',\n-        'vitest/valid-expect': 'off',\n         'vitest-js/no-conditional-in-test': 'error',\n         'vitest-js/padding-around-after-all-blocks': 'error',\n         'vitest-js/padding-around-after-each-blocks': 'error',\n@@ -246,7 +244,6 @@ export default defineConfig({\n         'vitest-js/padding-around-describe-blocks': 'error',\n         'vitest-js/padding-around-test-blocks': 'error',\n         'vitest-js/prefer-vi-mocked': 'error',\n-        'vitest-js/valid-expect': 'error',\n       },\n     },\n     {"
+      },
+      {
+        "filename": "package.json",
+        "patch": "@@ -72,8 +72,8 @@\n     \"npm-run-all2\": \"^9.0.3\",\n     \"nx\": \"23.2.1\",\n     \"oxfmt\": \"0.79.0\",\n-    \"oxlint\": \"^1.94.0\",\n-    \"oxlint-tsgolint\": \"^7.0.2007\",\n+    \"oxlint\": \"^1.95.0\",\n+    \"oxlint-tsgolint\": \"^7.0.2008\",\n     \"premove\": \"^4.0.0\",\n     \"publint\": \"^0.3.24\",\n     \"sherif\": \"^1.13.0\","
+      },
+      {
+        "filename": "packages/lit-query/src/__tests__/createQueriesController.test-d.ts",
+        "patch": "@@ -976,7 +976,7 @@ describe('createQueriesController', () => {\n                   queryFn:\n                     fn && fn !== skipToken\n                       ? (ctx: QueryFunctionContext<TQueryKey>) => {\n-                          // oxlint-disable-next-line vitest-js/valid-expect -- matchers cannot compare against an unresolved type parameter, so the type argument checks that 'ctx.queryKey' is assignable to 'TQueryKey'\n+                          // oxlint-disable-next-line vitest/valid-expect -- matchers cannot compare against an unresolved type parameter, so the type argument checks that 'ctx.queryKey' is assignable to 'TQueryKey'\n                           expectTypeOf<TQueryKey>(ctx.queryKey)\n                           return fn.call({}, ctx)\n                         }"
+      },
+      {
+        "filename": "packages/preact-query/src/__tests__/useQueries.test-d.tsx",
+        "patch": "@@ -805,7 +805,7 @@ describe('useQueries', () => {\n                 queryFn:\n                   fn && fn !== skipToken\n                     ? (ctx: QueryFunctionContext<TQueryKey>) => {\n-                        // oxlint-disable-next-line vitest-js/valid-expect -- matchers cannot compare against an unresolved type parameter, so the type argument checks that 'ctx.queryKey' is assignable to 'TQueryKey'\n+                        // oxlint-disable-next-line vitest/valid-expect -- matchers cannot compare against an unresolved type parameter, so the type argument checks that 'ctx.queryKey' is assignable to 'TQueryKey'\n                         expectTypeOf<TQueryKey>(ctx.queryKey)\n                         return fn.call({}, ctx)\n                       }"
+      },
+      {
+        "filename": "packages/react-query/src/__tests__/useQueries.test-d.tsx",
+        "patch": "@@ -805,7 +805,7 @@ describe('useQueries', () => {\n                 queryFn:\n                   fn && fn !== skipToken\n                     ? (ctx: QueryFunctionContext<TQueryKey>) => {\n-                        // oxlint-disable-next-line vitest-js/valid-expect -- matchers cannot compare against an unresolved type parameter, so the type argument checks that 'ctx.queryKey' is assignable to 'TQueryKey'\n+                        // oxlint-disable-next-line vitest/valid-expect -- matchers cannot compare against an unresolved type parameter, so the type argument checks that 'ctx.queryKey' is assignable to 'TQueryKey'\n                         expectTypeOf<TQueryKey>(ctx.queryKey)\n                         return fn.call({}, ctx)\n                       }"
+      },
+      {
+        "filename": "packages/solid-query/src/__tests__/useQueries.test-d.tsx",
+        "patch": "@@ -826,7 +826,7 @@ describe('useQueries', () => {\n                 queryKey: key,\n                 queryFn: fn\n                   ? (ctx: QueryFunctionContext<TQueryKey>) => {\n-                      // oxlint-disable-next-line vitest-js/valid-expect -- matchers cannot compare against an unresolved type parameter, so the type argument checks that 'ctx.queryKey' is assignable to 'TQueryKey'\n+                      // oxlint-disable-next-line vitest/valid-expect -- matchers cannot compare against an unresolved type parameter, so the type argument checks that 'ctx.queryKey' is assignable to 'TQueryKey'\n                       expectTypeOf<TQueryKey>(ctx.queryKey)\n                       return (\n                         fn as QueryFunction<TQueryFnData, TQueryKey>"
+      },
+      {
+        "filename": "packages/svelte-query/tests/createQueries/createQueries.test-d.ts",
+        "patch": "@@ -610,7 +610,7 @@ describe('createQueries', () => {\n                 queryKey: key,\n                 queryFn: fn\n                   ? (ctx: QueryFunctionContext<TQueryKey>) => {\n-                      // oxlint-disable-next-line vitest-js/valid-expect -- matchers cannot compare against an unresolved type parameter, so the type argument checks that 'ctx.queryKey' is assignable to 'TQueryKey'\n+                      // oxlint-disable-next-line vitest/valid-expect -- matchers cannot compare against an unresolved type parameter, so the type argument checks that 'ctx.queryKey' is assignable to 'TQueryKey'\n                       expectTypeOf<TQueryKey>(ctx.queryKey)\n                       return (\n                         fn as QueryFunction<TQueryFnData, TQueryKey>"
+      },
+      {
+        "filename": "pnpm-lock.yaml",
+        "patch": ""
+      }
+    ]
+  }
+}

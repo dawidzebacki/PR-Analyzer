@@ -1,0 +1,25 @@
+{
+  "fetchedAt": "2026-12-03T14:46:10.202Z",
+  "pr": {
+    "number": 5451,
+    "headSha": "bb076025d3548207fe1c665423079e4572eba747",
+    "title": "fix(css): keep the descendant combinator before a pseudo-class when minifying",
+    "author": "breken-ai",
+    "description": "The CSS minifier removes whitespace on both sides of `:`. In a declaration that is fine, but in a selector the whitespace before a pseudo-class is the descendant combinator. Removing it changes which element the rule matches:\n\n```ts\nconst cls = css`\n  & :first-child {\n    margin: 0;\n  }\n  .a :is(h1, h2) {\n    color: red;\n  }\n`\n// before: &:first-child{margin:0}.a:is(h1,h2){color:red}   (matches the element itself)\n// after:  & :first-child{margin:0}.a :is(h1,h2){color:red}  (matches its descendants)\n```\n\nWith this change the minifier removes only the whitespace after `:`. A single space before `:` is kept, and longer runs still collapse to one space as before. The minified output for the usual `color: red` and `(min-width: 600px)` does not change. Only the rare `color : red` style now keeps one space (`color :red`), which is still valid CSS.\n\nThe new `preserve descendant combinator before pseudo-class` case in `src/helper/css/index.test.tsx` fails on `main` with `.css-123{&:first-child{margin:0}&:hover:is(h1,h2){color:red}}` and passes with this change. `vp test --project main` passes (123 files), and `tsc -p tsconfig.spec.json` and `vp check` are clean.\n\n### The author should do the following, if applicable\n\n- [x] Add tests\n- [x] Run tests\n- [x] `pnpm run check:fix` to format and lint the code\n- [ ] Add [TSDoc](https://tsdoc.org/)/[JSDoc](https://jsdoc.app/about-getting-started) to document the code (no public API change)\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+    "mergedAt": "2026-10-16T09:37:59Z",
+    "state": "closed",
+    "filesChanged": 2,
+    "additions": 17,
+    "deletions": 3,
+    "files": [
+      {
+        "filename": "src/helper/css/common.ts",
+        "patch": "@@ -97,14 +97,16 @@ const minifyCssRe: RegExp = new RegExp(\n       ')',\n \n     '\\\\s*;\\\\s*(}|$)\\\\s*', // $2: trailing semicolon\n-    '\\\\s*([{};:,])\\\\s*', // $3: whitespace around { } : , ;\n-    '(\\\\s)\\\\s+', // $4: 2+ spaces\n+    '\\\\s*([{};,])\\\\s*', // $3: whitespace around { } , ;\n+    // $4: whitespace after : (the whitespace before it is a descendant combinator in a selector)\n+    '(:)\\\\s*',\n+    '(\\\\s)\\\\s+', // $5: 2+ spaces\n   ].join('|'),\n   'g'\n )\n \n export const minify = (css: string): string => {\n-  return css.replace(minifyCssRe, (_, $1, $2, $3, $4) => $1 || $2 || $3 || $4 || '')\n+  return css.replace(minifyCssRe, (_, $1, $2, $3, $4, $5) => $1 || $2 || $3 || $4 || $5 || '')\n }\n \n type CssVariableBasicType ="
+      },
+      {
+        "filename": "src/helper/css/index.test.tsx",
+        "patch": "@@ -256,6 +256,18 @@ describe('CSS Helper', () => {\n         `,\n         '.css-123{background-image:url(https://example.com/a.png);mask-image:url(//cdn.example.com/b.svg);color:red}',\n       ],\n+      [\n+        'preserve descendant combinator before pseudo-class',\n+        css`\n+          & :first-child {\n+            margin: 0;\n+          }\n+          &:hover :is(h1, h2) {\n+            color: red;\n+          }\n+        `,\n+        '.css-123{& :first-child{margin:0}&:hover :is(h1,h2){color:red}}',\n+      ],\n     ]\n     data.forEach(([name, str, expected]) => {\n       it(`Should be minified while preserving content accurately: ${name}`, async () => {"
+      }
+    ]
+  }
+}

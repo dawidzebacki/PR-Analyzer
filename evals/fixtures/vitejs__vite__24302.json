@@ -1,0 +1,77 @@
+{
+  "fetchedAt": "2026-12-03T14:46:02.183Z",
+  "pr": {
+    "number": 24302,
+    "headSha": "5d98588630b4c008d22262a4dada0408e139b9c6",
+    "title": "fix(bundled-dev): run plugin transforms on `?url` CSS (fix #22863)",
+    "author": "hyfdev",
+    "description": "In bundled dev, CSS imported with `?url` is served as is.\n\nIts `url()` references are not rewritten, and its relative `@import`s are not inlined.\n\nPlugins such as `@tailwindcss/vite` never see it.\n\nThe TanStack Start template imports its Tailwind stylesheet this way, so the page has no styles in bundled dev:\n\n```js\nimport appCss from './styles.css?url'\n```\n\nThis PR makes the client environment in bundled dev load `?url` CSS through the `?transform-only` module that build already uses.\n\nThe CSS runs through the plugins' `transform` hooks.\n\nThen `vite:css-post` emits it as an asset, and the module exports its URL.\n\n#23072 compiles the CSS in `load` instead, so `@tailwindcss/vite` still never sees it.\n\nThese results also change in bundled dev:\n\n| Case | Before | After | Build |\n| --- | --- | --- | --- |\n| `?url` on a CSS file under `build.assetsInlineLimit` (4 kB by default) | data URL | asset URL | asset URL |\n| `?url` on a CSS file in `public/` | URL | error | error |\n| `?url&inline` | data URL | asset URL | error |\n| `@import '/tenant/theme.css'` served only by a dev middleware | works | error | error |\n\nWith this PR, the TanStack Start page is styled once it hydrates.\n\nIts server-rendered HTML still links the stylesheet's source path, which returns 404 in bundled dev.\n\nThat is tracked in #22991.\n\nSupersedes #23072.\n\nFixes #22863.\n",
+    "mergedAt": null,
+    "state": "open",
+    "filesChanged": 15,
+    "additions": 139,
+    "deletions": 58,
+    "files": [
+      {
+        "filename": "packages/vite/src/node/plugins/css.ts",
+        "patch": "@@ -105,6 +105,7 @@ import {\n   publicAssetUrlRE,\n   publicFileToBuiltUrl,\n   renderAssetUrlInJS,\n+  toOutputFilePathInJSForBundledDev,\n } from './asset'\n import type { ESBuildOptions } from './esbuild'\n import { addToHTMLProxyTransformResult, getImportMap } from './html'\n@@ -405,7 +406,6 @@ export function cssPlugin(config: ResolvedConfig): Plugin {\n           }\n \n           // *.css?url\n-          // in dev, it's handled by assets plugin.\n           if (isBuild) {\n             id = injectQuery(removeUrlQuery(id), 'transform-only')\n             return (\n@@ -415,6 +415,13 @@ export function cssPlugin(config: ResolvedConfig): Plugin {\n               )}__\"`\n             )\n           }\n+          if (\n+            this.environment.config.isBundled &&\n+            this.environment.config.consumer === 'client'\n+          ) {\n+            id = injectQuery(removeUrlQuery(id), 'transform-only')\n+            return `export { default } from ${JSON.stringify(id)}`\n+          }\n         }\n       },\n     },\n@@ -665,6 +672,27 @@ export function cssPostPlugin(config: ResolvedConfig): Plugin {\n             return content\n           }\n \n+          if (this.environment.config.isBundled && transformOnlyRE.test(id)) {\n+            const filename = cleanUrl(id)\n+            const referenceId = this.emitFile({\n+              type: 'asset',\n+              name: path.basename(filename, path.extname(filename)) + '.css',\n+              originalFileName: normalizePath(\n+                path.relative(config.root, filename),\n+              ),\n+              source: await getContentWithSourcemap(css),\n+            })\n+            const outputUrl = toOutputFilePathInJSForBundledDev(\n+              this.environment,\n+              this.getFileName(referenceId),\n+            )\n+            return {\n+              code: `export default ${JSON.stringify(encodeURIPath(outputUrl))}`,\n+              moduleSideEffects: false,\n+              moduleType: 'js',\n+            }\n+          }\n+\n           if (isDirectCSSRequest(id)) {\n             return null\n           }"
+      },
+      {
+        "filename": "playground/assets/__tests__/assets.spec.ts",
+        "patch": "@@ -35,18 +35,11 @@ const fetchPath = (p: string) => {\n   })\n }\n \n-test(\n-  'should have no 404s',\n-  bundledDevTodo(\n-    '`?url` CSS skips the CSS pipeline and is inlined as raw bytes, so its relative `url()` gives a 404',\n-    { vite: [22863] },\n-  ),\n-  () => {\n-    browserLogs.forEach((msg) => {\n-      expect(msg).not.toMatch('404')\n-    })\n-  },\n-)\n+test('should have no 404s', () => {\n+  browserLogs.forEach((msg) => {\n+    expect(msg).not.toMatch('404')\n+  })\n+})\n \n test.runIf(isBuild)(\n   'should not warn about VITE_ASSET tokens in image-set',\n@@ -420,26 +413,19 @@ describe('css url() references', () => {\n     expect(await getBg('.css-image-set-svg')).toMatch(/data:image\\/svg\\+xml,.+/)\n   })\n \n-  test(\n-    'url() with svg in .css?url',\n-    bundledDevTodo(\n-      '`?url` CSS skips the CSS pipeline and is inlined as raw bytes, so the svg in its `url()` is not inlined',\n-      { vite: [22863] },\n-    ),\n-    async () => {\n-      const bg = await getBg('.css-url-svg-in-url')\n-      expect(bg).toMatch(/data:image\\/svg\\+xml,.+/)\n-      expect(bg).toContain('blue')\n-      expect(bg).not.toContain('red')\n-\n-      if (isServe) {\n-        editFile('nested/fragment-bg-hmr2.svg', (code) =>\n-          code.replace('fill=\"blue\"', 'fill=\"red\"'),\n-        )\n-        await expect.poll(() => getBg('.css-url-svg')).toMatch('red')\n-      }\n-    },\n-  )\n+  test('url() with svg in .css?url', async () => {\n+    const bg = await getBg('.css-url-svg-in-url')\n+    expect(bg).toMatch(/data:image\\/svg\\+xml,.+/)\n+    expect(bg).toContain('blue')\n+    expect(bg).not.toContain('red')\n+\n+    if (isServe) {\n+      editFile('nested/fragment-bg-hmr2.svg', (code) =>\n+        code.replace('fill=\"blue\"', 'fill=\"red\"'),\n+      )\n+      await expect.poll(() => getBg('.css-url-svg-in-url')).toMatch('red')\n+    }\n+  })\n \n   test.runIf(isServe)('non inlined url() HMR', async () => {\n     const bg = await getBg('.css-url-non-inline-hmr')\n@@ -663,21 +649,14 @@ test('?url import', async () => {\n   )\n })\n \n-test(\n-  '?url import on css',\n-  bundledDevTodo(\n-    '`?url` CSS skips the CSS pipeline and is inlined as raw bytes, instead of being emitted as a CSS file',\n-    { vite: [22863] },\n-  ),\n-  async () => {\n-    const txt = await page.textContent('.url-css')\n-    expect(txt).toMatch(\n-      isBundled\n-        ? /\\/foo\\/bar\\/assets\\/icons-[-\\w]{8}\\.css/\n-        : '/foo/bar/css/icons.css',\n-    )\n-  },\n-)\n+test('?url import on css', async () => {\n+  const txt = await page.textContent('.url-css')\n+  expect(txt).toMatch(\n+    isBundled\n+      ? /\\/foo\\/bar\\/assets\\/icons-[-\\w]{8}\\.css/\n+      : '/foo/bar/css/icons.css',\n+  )\n+})\n \n describe('unicode url', () => {\n   test('from js import', async () => {"
+      },
+      {
+        "filename": "playground/css-sourcemap/__tests__/css-sourcemap.spec.ts",
+        "patch": "@@ -333,6 +333,23 @@ describe.runIf(isServe)('serve', () => {\n     `)\n   })\n \n+  test('css imported with ?url', async () => {\n+    const url = await page.textContent('.url-imported-url')\n+    const res = await page.request.get(new URL(url, page.url()).href, {\n+      headers: {\n+        accept: 'text/css',\n+      },\n+    })\n+    const css = await res.text()\n+    expect(css).toContain('sourceMappingURL')\n+    const map = extractSourcemap(css)\n+    expect(map.mappings).not.toBe('')\n+    expect(map.sources).toStrictEqual([\n+      expect.stringMatching(/(?:^|\\/)be-imported\\.css$/),\n+      expect.stringMatching(/(?:^|\\/)url-imported\\.css$/),\n+    ])\n+  })\n+\n   test('should not output missing source file warning', () => {\n     serverLogs.forEach((log) => {\n       expect(log).not.toMatch(/Sourcemap for .+ points to missing source files/)"
+      },
+      {
+        "filename": "playground/css-sourcemap/index.html",
+        "patch": "@@ -28,6 +28,8 @@ <h1>CSS Sourcemap</h1>\n   <p class=\"imported-sugarss\">&lt;imported sugarss&gt;</p>\n \n   <p class=\"input-map\">&lt;input source-map&gt;</p>\n+\n+  <p>&lt;imported with ?url&gt;: <span class=\"url-imported-url\"></span></p>\n </div>\n \n <script type=\"module\">\n@@ -48,6 +50,10 @@ <h1>CSS Sourcemap</h1>\n   import './imported.sss'\n \n   import './input-map.css'\n+\n+  import urlImportedUrl from './url-imported.css?url'\n+\n+  document.querySelector('.url-imported-url').textContent = urlImportedUrl\n </script>\n \n <iframe src=\"virtual.html\"></iframe>"
+      },
+      {
+        "filename": "playground/css-sourcemap/url-imported.css",
+        "patch": "@@ -0,0 +1,5 @@\n+@import '@/be-imported.css';\n+\n+.url-imported {\n+  color: red;\n+}"
+      },
+      {
+        "filename": "playground/css/__tests__/tests.ts",
+        "patch": "@@ -440,16 +440,9 @@ export function tests() {\n     expect(cssFile).not.toMatch('#ffff00b3')\n   })\n \n-  test(\n-    '?url',\n-    bundledDevTodo(\n-      '`?url` CSS skips the CSS pipeline and is inlined as raw bytes, so PostCSS does not run on it',\n-      { vite: [22863] },\n-    ),\n-    async () => {\n-      expect(await getColor('.url-imported-css')).toBe('yellow')\n-    },\n-  )\n+  test('?url', async () => {\n+    expect(await getColor('.url-imported-css')).toBe('yellow')\n+  })\n \n   test('?raw', async () => {\n     const rawImportCss = await page.$('.raw-imported-css')"
+      },
+      {
+        "filename": "playground/hmr-full-bundle-mode/__tests__/hmr-full-bundle-mode.spec.ts",
+        "patch": "@@ -13,6 +13,14 @@ import {\n \n const assetUrl = /asset-[\\w-]+\\.png/\n \n+async function fetchCssUrl(cssUrl: string | null) {\n+  expect(cssUrl).toMatch(/\\/assets\\/url-import-[\\w-]+\\.css/)\n+  const response = await page.request.get(new URL(cssUrl!, page.url()).href)\n+  expect(response.ok()).toBe(true)\n+  expect(response.headers()['content-type']).toContain('text/css')\n+  return response.text()\n+}\n+\n if (isBuild) {\n   test('should render', async () => {\n     expect(await page.textContent('h1')).toContain('HMR Full Bundle Mode')\n@@ -82,6 +90,21 @@ if (isBuild) {\n     await expect.poll(() => page.textContent('.asset')).toMatch(assetUrl)\n   })\n \n+  test('transforms assets in CSS ?url imports', async () => {\n+    const css = await fetchCssUrl(await page.textContent('.css-url'))\n+    const assetPath = /\\/assets\\/asset-[\\w-]+\\.png/.exec(css)?.[0]\n+    expect(assetPath).toBeDefined()\n+    const asset = await page.request.get(new URL(assetPath!, page.url()).href)\n+    expect(asset.ok()).toBe(true)\n+    expect(asset.headers()['content-type']).toContain('image/png')\n+  })\n+\n+  test('inlines local @import in CSS ?url imports', async () => {\n+    const css = await fetchCssUrl(await page.textContent('.css-url'))\n+    expect(css).toContain('.url-import-dependency')\n+    expect(css).not.toContain('url-import-dependency.css')\n+  })\n+\n   // BUNDLED -> GENERATE_HMR_PATCH -> BUNDLING -> BUNDLING -> BUNDLED\n   test('debounce bundle', async () => {\n     editFile('main.js', (code) =>"
+      },
+      {
+        "filename": "playground/hmr-full-bundle-mode/index.html",
+        "patch": "@@ -3,6 +3,7 @@ <h1>HMR Full Bundle Mode</h1>\n <div class=\"app\"></div>\n <div class=\"hmr\"></div>\n <div class=\"asset\"></div>\n+<div class=\"css-url\"></div>\n <div class=\"hmr-asset\"></div>\n <div class=\"worker-query\"></div>\n <div class=\"worker-url\"></div>"
+      },
+      {
+        "filename": "playground/hmr-full-bundle-mode/main.js",
+        "patch": "@@ -8,10 +8,12 @@ import './worker-nested.js'\n import './worker-inline-asset.js'\n import './data.js'\n import assetUrl from './asset.png'\n+import cssUrl from './url-import.css?url'\n import WorkerQuery from './worker-query.js?worker'\n \n text('.app', 'hello')\n text('.asset', assetUrl)\n+text('.css-url', cssUrl)\n \n const workerQuery = new WorkerQuery()\n workerQuery.postMessage('ping')"
+      },
+      {
+        "filename": "playground/hmr-full-bundle-mode/url-import-dependency.css",
+        "patch": "@@ -0,0 +1,3 @@\n+.url-import-dependency {\n+  color: green;\n+}"
+      },
+      {
+        "filename": "playground/hmr-full-bundle-mode/url-import.css",
+        "patch": "@@ -0,0 +1,5 @@\n+@import './url-import-dependency.css';\n+\n+.url-import {\n+  background: url('./asset.png');\n+}"
+      },
+      {
+        "filename": "playground/tailwind/__test__/tailwind.spec.ts",
+        "patch": "@@ -12,6 +12,13 @@ test('should render', async () => {\n   expect(await page.textContent('#pagetitle')).toBe('Page title')\n })\n \n+test('transforms Tailwind in CSS ?url imports', async () => {\n+  const element = page.locator('.url-import')\n+  await expect\n+    .poll(() => element.evaluate((el) => getComputedStyle(el).display))\n+    .toBe('flex')\n+})\n+\n test.runIf(isServe && !isBundledDev)(\n   'full reload happens when the HTML is changed',\n   async () => {"
+      },
+      {
+        "filename": "playground/tailwind/index.html",
+        "patch": "@@ -3,5 +3,6 @@\n <div id=\"app\"></div>\n \n <div class=\"html text-blue-500\">html</div>\n+<div class=\"url-import\">CSS URL</div>\n \n <script type=\"module\" src=\"/src/main.js\" defer></script>"
+      },
+      {
+        "filename": "playground/tailwind/src/main.js",
+        "patch": "@@ -1,5 +1,11 @@\n+import cssUrl from '../url-import.css?url'\n import { view1 } from './views/view1'\n \n+const stylesheet = document.createElement('link')\n+stylesheet.rel = 'stylesheet'\n+stylesheet.href = cssUrl\n+document.head.appendChild(stylesheet)\n+\n export const main = (view1Content) => /* html */ `\n   <h1 id=\"pagetitle\" class=\"text-3xl text-violet-600\">Page title</h1>\n   ${view1Content}"
+      },
+      {
+        "filename": "playground/tailwind/url-import.css",
+        "patch": "@@ -0,0 +1,5 @@\n+@reference 'tailwindcss';\n+\n+.url-import {\n+  @apply flex;\n+}"
+      }
+    ]
+  }
+}

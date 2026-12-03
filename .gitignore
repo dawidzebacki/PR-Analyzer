@@ -11,6 +11,9 @@ node_modules/
 # testing
 /coverage
 
+# eval progress of unfinished runs
+/evals/.partial
+
 # next.js
 .next/
 /out/

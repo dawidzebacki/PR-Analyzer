@@ -1,0 +1,37 @@
+{
+  "fetchedAt": "2026-12-03T14:46:15.847Z",
+  "pr": {
+    "number": 12705,
+    "headSha": "4736b0173f5abbc17f22de8b70aa06f7744e1934",
+    "title": "refactor(query-core): remove the internal behavior query option",
+    "author": "benjavicente",
+    "description": "## 🎯 Changes\n\nAfter https://github.com/TanStack/query/pull/10074, `options.behavior` is internal and unused. Infinite query sets the behaviour with `options._type = 'infinite'`.\n\nThis is in preparation of the shared `queryOptions` in core, cleaning up args that shouldn't be abailable there. \n\n## ✅ Checklist\n\n- [X] I have followed the steps in the [Contributing guide](https://github.com/TanStack/query/blob/main/CONTRIBUTING.md).\n- [X] I have tested code changes locally with `pnpm run test:pr`, or these tests do not apply to this pull request.\n- [X] I have followed the [AI contribution policy](https://github.com/TanStack/query/blob/main/AI_POLICY.md) and fully understand the code in this pull request, including any code generated with AI assistance.\n\n## 🚀 Release Impact\n\n- [X] This change affects published code, and I have generated a [changeset](https://github.com/changesets/changesets/blob/main/docs/adding-a-changeset.md).\n- [ ] This change is docs/CI/dev-only (no release).\n",
+    "mergedAt": "2026-11-26T06:27:41Z",
+    "state": "closed",
+    "filesChanged": 5,
+    "additions": 12,
+    "deletions": 43,
+    "files": [
+      {
+        "filename": ".changeset/remove-query-behavior-option.md",
+        "patch": "@@ -0,0 +1,5 @@\n+---\n+'@tanstack/query-core': patch\n+---\n+\n+Remove the internal `behavior` query option. Infinite queries install their own fetch behavior, so nothing set it anymore."
+      },
+      {
+        "filename": "packages/query-core/src/__tests__/infiniteQueryObserver.test-d.tsx",
+        "patch": "@@ -23,7 +23,6 @@ import type {\n   QueryObserverResult,\n   QueryPersister,\n } from '..'\n-import type { QueryBehavior } from '../query'\n \n class CustomError extends Error {\n   override name = 'CustomError' as const\n@@ -201,37 +200,6 @@ describe('infiniteQueryObserver', () => {\n       })\n     })\n \n-    describe('behavior', () => {\n-      it('should be typed from the paged data it produces', () => {\n-        expectTypeOf<\n-          InfiniteQueryObserverOptions<\n-            { value: string },\n-            CustomError,\n-            InfiniteData<{ value: string }, number>,\n-            ReadonlyArray<unknown>,\n-            number\n-          >['behavior']\n-        >().toEqualTypeOf<\n-          | QueryBehavior<\n-              { value: string },\n-              CustomError,\n-              InfiniteData<{ value: string }, number>,\n-              ReadonlyArray<unknown>\n-            >\n-          | undefined\n-        >()\n-      })\n-\n-      it('should only accept an object with an onFetch callback', () => {\n-        expectTypeOf<\n-          InfiniteQueryObserverOptions<{ value: string }>['behavior']\n-        >()\n-          .exclude<undefined>()\n-          .toHaveProperty('onFetch')\n-          .toBeFunction()\n-      })\n-    })\n-\n     describe('queryFn', () => {\n       it('should type the page param of the context it is given', () => {\n         new InfiniteQueryObserver(queryClient, {"
+      },
+      {
+        "filename": "packages/query-core/src/__tests__/infiniteQueryObserver.test.tsx",
+        "patch": "@@ -227,7 +227,6 @@ describe('InfiniteQueryObserver', () => {\n       throwOnError: true,\n       refetchOnReconnect: false,\n       queryHash: key.join(''),\n-      behavior: undefined,\n     }\n \n     const result = observer.createResultReader(options).getSnapshot()"
+      },
+      {
+        "filename": "packages/query-core/src/query.ts",
+        "patch": "@@ -799,13 +799,12 @@ export class Query<\n     }\n     addSignalProperty(context)\n \n-    const behavior =\n-      this.#queryType === 'infinite'\n-        ? (infiniteQueryBehavior(\n-            (this.options as { pages?: number }).pages,\n-          ) as QueryBehavior<TQueryFnData, TError, TData, TQueryKey>)\n-        : this.options.behavior\n-    behavior?.onFetch(context, this as unknown as Query)\n+    if (this.#queryType === 'infinite') {\n+      const behavior = infiniteQueryBehavior(\n+        (this.options as { pages?: number }).pages,\n+      ) as QueryBehavior<TQueryFnData, TError, TData, TQueryKey>\n+      behavior.onFetch(context, this as unknown as Query)\n+    }\n \n     // Store state in case the current fetch needs to be reverted\n     this.#revertState = this.state"
+      },
+      {
+        "filename": "packages/query-core/src/types.ts",
+        "patch": "@@ -3,7 +3,7 @@\n import type { DehydrateOptions, HydrateOptions } from './hydration'\n import type { MutationState } from './mutation'\n import type { MutationCache } from './mutationCache'\n-import type { Query, QueryBehavior } from './query'\n+import type { Query } from './query'\n import type { QueryCache } from './queryCache'\n import type { QueryClient } from './queryClient'\n import type { RetryDelayValue, RetryValue } from './retryer'\n@@ -448,8 +448,6 @@ export interface QueryOptions<\n    * If set, this value will be used as the time (in milliseconds) of when the `initialData` itself was last updated.\n    */\n   initialDataUpdatedAt?: number | (() => number | undefined)\n-  /** @internal */\n-  behavior?: QueryBehavior<TQueryFnData, TError, TData, TQueryKey>\n   /**\n    * Set this to `false` to disable structural sharing between query results.\n    * Set this to a function which accepts the old and new data and returns resolved data of the same type to implement custom structural sharing logic."
+      }
+    ]
+  }
+}
