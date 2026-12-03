@@ -35,7 +35,7 @@ Open [http://localhost:3000](http://localhost:3000).
 **UI:** Tailwind CSS 4 (CSS-based `@theme` config) · Framer Motion · Lucide icons · Recharts
 **Data / forms:** TanStack Query v5 · React Hook Form · Zod v4
 **i18n:** next-intl (prefix routing, EN + PL)
-**LLM:** Groq (`llama-3.3-70b-versatile`, JSON mode)
+**LLM:** Groq (`openai/gpt-oss-120b`, JSON mode)
 **Tooling:** Storybook 10 (`@storybook/nextjs-vite`) · Vitest · Playwright · ESLint 9
 **Deploy:** Vercel
 

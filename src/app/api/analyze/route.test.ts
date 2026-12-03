@@ -47,6 +47,7 @@ function jsonRequest(body: unknown): Request {
 describe("POST /api/analyze", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("GITHUB_TOKEN", "test-token");
     vi.mocked(cache.generateKey).mockReturnValue("repo_abc123");
     vi.mocked(cache.get).mockReturnValue(null);
     vi.mocked(cache.set).mockImplementation(() => {});
@@ -86,7 +87,7 @@ describe("POST /api/analyze", () => {
       "owner",
       "repo",
       42,
-      expect.anything(),
+      "test-token",
     );
     expect(github.fetchPRs).not.toHaveBeenCalled();
   });
@@ -104,7 +105,7 @@ describe("POST /api/analyze", () => {
       "owner",
       "repo",
       { scope: "open", typeFilter: ["feat", "fix"] },
-      expect.anything(),
+      "test-token",
     );
   });
 
