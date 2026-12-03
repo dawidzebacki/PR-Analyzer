@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 
 import { errorFromStatus, LLMError, requireApiKey } from "./errors";
-import type { LLMAdapter } from "./types";
+import type { AdapterOptions, LLMAdapter } from "./types";
 
 export const ANTHROPIC_DEFAULT_MODEL = "claude-opus-5-5";
 
@@ -13,9 +13,11 @@ const MAX_OUTPUT_TOKENS = 16_000;
 export function createAnthropicAdapter(
   apiKey: string | undefined,
   model: string = ANTHROPIC_DEFAULT_MODEL,
+  { maxRetries }: AdapterOptions = {},
 ): LLMAdapter {
   const client = new Anthropic({
     apiKey: requireApiKey("anthropic", "ANTHROPIC_API_KEY", apiKey),
+    ...(maxRetries === undefined ? {} : { maxRetries }),
   });
 
   return {

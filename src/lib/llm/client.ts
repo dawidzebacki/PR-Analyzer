@@ -30,6 +30,7 @@ export function createLLMClient(
       // Totals across attempts, so a repaired result reports what it really cost.
       const totals = { latencyMs: 0, inputTokens: 0, outputTokens: 0 };
       let lastError = "";
+      let lastCall: LLMCallMetadata | undefined;
 
       for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
         const startedAt = performance.now();
@@ -62,6 +63,7 @@ export function createLLMClient(
         }
 
         const metadata = call(response);
+        lastCall = metadata;
         totals.latencyMs += metadata.latencyMs;
         totals.inputTokens += metadata.inputTokens;
         totals.outputTokens += metadata.outputTokens;
@@ -91,11 +93,13 @@ export function createLLMClient(
         );
       }
 
-      throw new LLMError(
+      const failure = new LLMError(
         adapter.provider,
         "invalid_response",
         `Model returned an invalid score twice: ${lastError}`,
       );
+      if (lastCall) failure.usage = { ...lastCall, ...totals };
+      throw failure;
     },
   };
 }

@@ -222,6 +222,7 @@ async function parsePR(
 
   return {
     number: pr.number,
+    headSha: pr.head.sha,
     title: pr.title,
     author: pr.user.login,
     description: pr.body ?? "",

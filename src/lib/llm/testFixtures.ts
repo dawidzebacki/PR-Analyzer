@@ -3,6 +3,7 @@ import type { ParsedPR } from "@/types/github";
 export function makePR(overrides: Partial<ParsedPR> = {}): ParsedPR {
   return {
     number: 7,
+    headSha: "abc123",
     title: "feat: add thing",
     author: "octocat",
     description: "Adds a thing",
