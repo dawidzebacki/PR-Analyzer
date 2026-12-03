@@ -100,6 +100,16 @@
     "heading": "Results for {id}"
   },
   "dashboard": {
+    "failedTitle": "{count, plural, one {# pull request could not be scored} other {# pull requests could not be scored}}",
+    "failedSubtitle": "They are left out of the totals. Run the analysis again to retry them.",
+    "failureReason": {
+      "invalid_response": "Invalid AI response",
+      "rate_limit": "AI rate limit",
+      "too_large": "Too large",
+      "refusal": "Model declined",
+      "timeout": "Timed out",
+      "error": "Scoring failed"
+    },
     "totalScore": "Total Score",
     "above90": "Exceptional",
     "above70": "Strong",
@@ -246,6 +256,9 @@
     "close": "Close"
   },
   "errors": {
+    "AI_INVALID_RESPONSE": "The AI model returned an invalid answer. Please try again.",
+    "aiInvalidTitle": "Invalid AI response",
+    "aiInvalid": "The model's answer failed validation twice. Try again.",
     "INVALID_URL": "Please enter a valid GitHub repository or pull request URL.",
     "REPO_NOT_FOUND": "Repository not found. Please check the URL and try again.",
     "PR_NOT_FOUND": "Pull request not found. Please check the URL and try again.",

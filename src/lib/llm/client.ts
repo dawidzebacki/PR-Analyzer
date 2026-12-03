@@ -1,31 +1,16 @@
-import { z } from "zod/v4";
-
 import { calculateTotal } from "@/lib/score";
 import { buildUserPrompt, PROMPT_VERSION, SCORING_SYSTEM_PROMPT } from "@/lib/prompts";
+import { llmScoreJsonSchema } from "@/schemas/score";
 import type { ParsedPR } from "@/types/github";
 import type { LLMCallMetadata, ScoreResult } from "@/types/scoring";
 
+import { LLMError } from "./errors";
 import { logLLMCall } from "./log";
-import type { LLMAdapter, LLMResponse } from "./types";
+import type { LLMAdapter, LLMMessage, LLMResponse } from "./types";
+import { buildRepairPrompt, validateScore } from "./validate";
 
-const llmScoreSchema = z.object({
-  impact: z.number().min(0).max(100),
-  aiLeverage: z.number().min(0).max(100),
-  quality: z.number().min(0).max(100),
-  summary: z.string(),
-});
-
-const llmScoreJsonSchema: Record<string, unknown> = {
-  type: "object",
-  properties: {
-    impact: { type: "integer" },
-    aiLeverage: { type: "integer" },
-    quality: { type: "integer" },
-    summary: { type: "string" },
-  },
-  required: ["impact", "aiLeverage", "quality", "summary"],
-  additionalProperties: false,
-};
+// The first answer plus one repair attempt.
+const MAX_ATTEMPTS = 2;
 
 export interface ScoreOptions {
   signal?: AbortSignal;
@@ -38,44 +23,76 @@ export interface LLMClient {
 export function createLLMClient(adapter: LLMAdapter): LLMClient {
   return {
     async scorePR(input, options) {
-      const startedAt = performance.now();
-      const metadata = (response?: LLMResponse): LLMCallMetadata => ({
-        provider: adapter.provider,
-        model: response?.model ?? adapter.model,
-        promptVersion: PROMPT_VERSION,
-        latencyMs: Math.round(performance.now() - startedAt),
-        inputTokens: response?.inputTokens ?? 0,
-        outputTokens: response?.outputTokens ?? 0,
-      });
+      const messages: LLMMessage[] = [{ role: "user", content: buildUserPrompt(input) }];
+      // Totals across attempts, so a repaired result reports what it really cost.
+      const totals = { latencyMs: 0, inputTokens: 0, outputTokens: 0 };
+      let lastError = "";
 
-      let response: LLMResponse | undefined;
-      try {
-        response = await adapter.complete({
-          system: SCORING_SYSTEM_PROMPT,
-          messages: [{ role: "user", content: buildUserPrompt(input) }],
-          jsonSchema: llmScoreJsonSchema,
-          signal: options?.signal,
+      for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+        const startedAt = performance.now();
+        const call = (response?: LLMResponse): LLMCallMetadata => ({
+          provider: adapter.provider,
+          model: response?.model ?? adapter.model,
+          promptVersion: PROMPT_VERSION,
+          latencyMs: Math.round(performance.now() - startedAt),
+          inputTokens: response?.inputTokens ?? 0,
+          outputTokens: response?.outputTokens ?? 0,
+          attempts: attempt,
         });
-        const parsed = llmScoreSchema.parse(JSON.parse(response.text));
-        const llm = metadata(response);
-        logLLMCall({ ...llm, prNumber: input.number, outcome: "ok" });
 
-        const { impact, aiLeverage, quality, summary } = parsed;
-        return {
-          number: input.number,
-          scores: { impact, aiLeverage, quality, total: calculateTotal(impact, aiLeverage, quality) },
-          summary,
-          llm,
-        };
-      } catch (error) {
+        let response: LLMResponse;
+        try {
+          response = await adapter.complete({
+            system: SCORING_SYSTEM_PROMPT,
+            messages: [...messages],
+            jsonSchema: llmScoreJsonSchema,
+            signal: options?.signal,
+          });
+        } catch (error) {
+          logLLMCall({
+            ...call(),
+            prNumber: input.number,
+            outcome: "error",
+            error: error instanceof Error ? error.message.slice(0, 500) : String(error),
+          });
+          throw error;
+        }
+
+        const metadata = call(response);
+        totals.latencyMs += metadata.latencyMs;
+        totals.inputTokens += metadata.inputTokens;
+        totals.outputTokens += metadata.outputTokens;
+
+        const result = validateScore(response.text);
+        if (result.ok) {
+          logLLMCall({ ...metadata, prNumber: input.number, outcome: "ok" });
+          const { impact, aiLeverage, quality, summary } = result.data;
+          return {
+            number: input.number,
+            scores: { impact, aiLeverage, quality, total: calculateTotal(impact, aiLeverage, quality) },
+            summary,
+            llm: { ...metadata, ...totals },
+          };
+        }
+
+        lastError = result.error;
         logLLMCall({
-          ...metadata(response),
+          ...metadata,
           prNumber: input.number,
-          outcome: response ? "invalid_response" : "error",
-          error: error instanceof Error ? error.message.slice(0, 500) : String(error),
+          outcome: "invalid_response",
+          error: lastError.slice(0, 500),
         });
-        throw error;
+        messages.push(
+          { role: "assistant", content: response.text || "(empty response)" },
+          { role: "user", content: buildRepairPrompt(lastError) },
+        );
       }
+
+      throw new LLMError(
+        adapter.provider,
+        "invalid_response",
+        `Model returned an invalid score twice: ${lastError}`,
+      );
     },
   };
 }

@@ -1,9 +1,22 @@
 import Groq from "groq-sdk";
+import { z } from "zod/v4";
 
 import { errorFromStatus, requireApiKey } from "./errors";
 import type { LLMAdapter } from "./types";
 
 export const GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b";
+
+const jsonFailureSchema = z.object({
+  error: z.object({
+    code: z.literal("json_validate_failed"),
+    failed_generation: z.string().optional(),
+  }),
+});
+
+function failedGeneration(error: InstanceType<typeof Groq.APIError>): string | undefined {
+  const parsed = jsonFailureSchema.safeParse(error.error);
+  return parsed.success ? (parsed.data.error.failed_generation ?? "") : undefined;
+}
 
 export function createGroqAdapter(
   apiKey: string | undefined,
@@ -33,6 +46,8 @@ export function createGroqAdapter(
         };
       } catch (error) {
         if (error instanceof Groq.APIError) {
+          const failed = failedGeneration(error);
+          if (failed !== undefined) return { text: failed, model, inputTokens: 0, outputTokens: 0 };
           throw errorFromStatus("groq", error.status, error.message);
         }
         throw error;

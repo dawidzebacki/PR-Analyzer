@@ -41,7 +41,8 @@ export async function POST(request: Request) {
 
     const cacheKey = cache.generateKey(repoUrl, variant);
     const cached = cache.get(cacheKey);
-    if (cached) {
+    // A partial result stays readable by id, but analyzing again retries the failed PRs.
+    if (cached && !cached.failedPRs?.length) {
       return NextResponse.json<AnalyzeResponse>({
         success: true,
         data: cached,
@@ -62,7 +63,8 @@ export async function POST(request: Request) {
     const result = await Promise.race([
       scorePullRequests(prs, repoUrl, repoName),
       new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error("TIMEOUT")), ANALYSIS_TIMEOUT_MS),
+        // Backstop only: scoring has its own deadline and returns partial results.
+        setTimeout(() => reject(new Error("TIMEOUT")), ANALYSIS_TIMEOUT_MS + 5_000),
       ),
     ]);
 
@@ -134,6 +136,12 @@ function handleError(error: unknown): NextResponse<ApiResponse<never>> {
       return NextResponse.json(
         { success: false, error: "AI rate limit reached. Please try again in a minute.", code: "AI_RATE_LIMIT" },
         { status: 429 },
+      );
+    }
+    if (error.kind === "invalid_response" || error.kind === "truncated") {
+      return NextResponse.json(
+        { success: false, error: "The AI model returned an invalid answer. Please try again.", code: "AI_INVALID_RESPONSE" },
+        { status: 502 },
       );
     }
     if (error.kind === "too_large") {

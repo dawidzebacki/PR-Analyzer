@@ -6,6 +6,7 @@ import type {
   repoAnalysisSchema,
   authorStatSchema,
   llmCallSchema,
+  failedPRSchema,
 } from "@/schemas";
 
 export type PRScore = z.infer<typeof prScoreSchema>;
@@ -24,3 +25,7 @@ export interface ScoreResult {
   summary: string;
   llm: LLMCallMetadata;
 }
+
+export type FailedPR = z.infer<typeof failedPRSchema>;
+
+export type PRFailureReason = FailedPR["reason"];

@@ -59,6 +59,17 @@ describe("groq adapter", () => {
     });
   });
 
+  it("returns Groq's rejected JSON so it can be repaired", async () => {
+    const ErrorClass = Groq.APIError as unknown as new (status: number) => Error;
+    groqCreate.mockRejectedValue(
+      Object.assign(new ErrorClass(400), {
+        error: { error: { code: "json_validate_failed", failed_generation: "{oops" } },
+      }),
+    );
+
+    await expect(createGroqAdapter("k").complete(request)).resolves.toMatchObject({ text: "{oops" });
+  });
+
   it("normalizes rate limit errors", async () => {
     const ErrorClass = Groq.APIError as unknown as new (status: number) => Error;
     groqCreate.mockRejectedValue(new ErrorClass(429));

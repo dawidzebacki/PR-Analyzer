@@ -24,6 +24,8 @@ Will be distilled into README sections (Design Decisions, AI Usage, What I'd Do 
 - feat/llm-providers: One LLM call per PR instead of one batch — fits Groq's tokens-per-minute limit and allows per-PR metadata, errors and streaming later
 - feat/llm-providers: Gemini adapter uses plain fetch (one endpoint, no extra dependency); Groq and Anthropic use official SDKs
 - feat/llm-providers: Raised analysis timeout to 280s (function limit 300s) — five PRs on Groq's free tier took 55s in a live run because of tokens-per-minute waits
+- feat/structured-output: One invalid answer gets one repair call with the validation error; the total is always computed in code
+- feat/structured-output: A failed PR is listed separately and left out of totals instead of failing the whole analysis; partial results are not reused on re-analysis
 
 ## Issues & Fixes
 

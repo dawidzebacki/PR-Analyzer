@@ -46,6 +46,7 @@ export const llmCallSchema = z.object({
   latencyMs: z.number().min(0),
   inputTokens: z.number().int().min(0),
   outputTokens: z.number().int().min(0),
+  attempts: z.number().int().min(1),
 });
 
 // --- PR Analysis ---
@@ -65,6 +66,24 @@ export const prAnalysisSchema = z.object({
   llm: llmCallSchema.optional(),
 });
 
+// --- Failed PRs ---
+
+export const PR_FAILURE_REASONS = [
+  "invalid_response",
+  "rate_limit",
+  "too_large",
+  "refusal",
+  "timeout",
+  "error",
+] as const;
+
+export const failedPRSchema = z.object({
+  number: z.number().int(),
+  title: z.string(),
+  author: z.string(),
+  reason: z.enum(PR_FAILURE_REASONS),
+});
+
 // --- Repo Analysis ---
 
 export const repoAnalysisSchema = z.object({
@@ -76,6 +95,7 @@ export const repoAnalysisSchema = z.object({
   prs: z.array(prAnalysisSchema),
   recommendations: z.array(z.string()),
   authorStats: z.array(authorStatSchema),
+  failedPRs: z.array(failedPRSchema).optional(),
 });
 
 // --- Request ---

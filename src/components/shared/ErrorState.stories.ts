@@ -68,6 +68,10 @@ export const AiAuthError: Story = {
   args: { variant: "AI_AUTH_ERROR" },
 };
 
+export const AiInvalidResponse: Story = {
+  args: { variant: "AI_INVALID_RESPONSE" },
+};
+
 export const AnalysisFailed: Story = {
   args: { variant: "ANALYSIS_FAILED" },
 };
