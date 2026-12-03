@@ -6,6 +6,7 @@ export type LLMErrorKind =
   | "auth"
   | "refusal"
   | "truncated"
+  | "invalid_response"
   | "config"
   | "api";
 

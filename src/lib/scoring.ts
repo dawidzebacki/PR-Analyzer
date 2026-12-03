@@ -1,26 +1,47 @@
-import { z } from "zod/v4";
-
 import { ANALYSIS_TIMEOUT_MS } from "@/constants";
-import { getLLMClient, type LLMClient } from "@/lib/llm";
+import { getLLMClient, LLMError, type LLMClient } from "@/lib/llm";
 import { calculateTotal } from "@/lib/score";
 import type { ParsedPR } from "@/types/github";
-import type { PRAnalysis, RepoAnalysis, AuthorStats, ScoreResult } from "@/types/scoring";
+import type {
+  PRAnalysis,
+  RepoAnalysis,
+  AuthorStats,
+  FailedPR,
+  PRFailureReason,
+  ScoreResult,
+} from "@/types/scoring";
 
 // --- Per-PR scoring ---
 
-async function scoreWithRetry(
-  client: LLMClient,
-  pr: ParsedPR,
-  signal: AbortSignal,
-): Promise<ScoreResult> {
-  try {
-    return await client.scorePR(pr, { signal });
-  } catch (error) {
-    // Retry once when the model returns something unparseable
-    if (error instanceof SyntaxError || error instanceof z.ZodError) {
-      return client.scorePR(pr, { signal });
-    }
-    throw error;
+// Rejects as soon as the deadline passes, even if an SDK is still sleeping between retries.
+function withDeadline<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const onAbort = () => reject(new Error("TIMEOUT"));
+    if (signal.aborted) onAbort();
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise
+      .then(resolve, reject)
+      .finally(() => signal.removeEventListener("abort", onAbort));
+  });
+}
+
+// A bad key or provider setup would fail every PR the same way.
+function isFatal(error: unknown): boolean {
+  return error instanceof LLMError && (error.kind === "auth" || error.kind === "config");
+}
+
+function failureReason(error: unknown): PRFailureReason {
+  if (!(error instanceof LLMError)) return "error";
+  switch (error.kind) {
+    case "invalid_response":
+    case "truncated":
+      return "invalid_response";
+    case "rate_limit":
+    case "too_large":
+    case "refusal":
+      return error.kind;
+    default:
+      return "error";
   }
 }
 
@@ -121,18 +142,24 @@ export async function scorePullRequests(
   repoUrl: string,
   repoName: string,
   client: LLMClient = getLLMClient(),
+  signal: AbortSignal = AbortSignal.timeout(ANALYSIS_TIMEOUT_MS),
 ): Promise<RepoAnalysis> {
-  const signal = AbortSignal.timeout(ANALYSIS_TIMEOUT_MS);
   const analyses: PRAnalysis[] = [];
+  const failedPRs: FailedPR[] = [];
+  let firstError: unknown;
 
   // One request per PR, in sequence, to stay within free-tier tokens-per-minute limits.
   for (const pr of prs) {
     let result: ScoreResult;
     try {
-      result = await scoreWithRetry(client, pr, signal);
-    } catch (error) {
       if (signal.aborted) throw new Error("TIMEOUT");
-      throw error;
+      result = await withDeadline(client.scorePR(pr, { signal }), signal);
+    } catch (error) {
+      if (isFatal(error)) throw error;
+      const reason: PRFailureReason = signal.aborted ? "timeout" : failureReason(error);
+      firstError ??= signal.aborted ? new Error("TIMEOUT") : error;
+      failedPRs.push({ number: pr.number, title: pr.title, author: pr.author, reason });
+      continue;
     }
 
     analyses.push({
@@ -150,6 +177,9 @@ export async function scorePullRequests(
       llm: result.llm,
     });
   }
+
+  // Nothing to show: surface the cause as an analysis-level error.
+  if (analyses.length === 0) throw firstError;
 
   // Aggregate scores
   const avgImpact = Math.round(analyses.reduce((s, p) => s + p.scores.impact, 0) / analyses.length);
@@ -170,5 +200,6 @@ export async function scorePullRequests(
     prs: analyses,
     recommendations: generateRecommendations(analyses),
     authorStats: calculateAuthorStats(analyses),
+    ...(failedPRs.length > 0 ? { failedPRs } : {}),
   };
 }

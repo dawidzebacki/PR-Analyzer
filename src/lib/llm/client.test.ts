@@ -44,12 +44,37 @@ describe("createLLMClient", () => {
     expect(line).toMatchObject({ event: "llm_call", prNumber: 7, outcome: "ok" });
   });
 
-  it("rejects an out-of-range score and logs it as invalid", async () => {
+  it("makes one repair call that includes the validation error", async () => {
     const bad = JSON.stringify({ impact: 180, aiLeverage: 40, quality: 60, summary: "x" });
+    const adapter = fakeAdapter(valid);
+    vi.mocked(adapter.complete).mockResolvedValueOnce({ text: bad, model: "m", inputTokens: 90, outputTokens: 10 });
 
-    await expect(createLLMClient(fakeAdapter(bad)).scorePR(makePR())).rejects.toThrow();
-    const line = JSON.parse(vi.mocked(console.info).mock.calls[0][0] as string);
-    expect(line.outcome).toBe("invalid_response");
+    const result = await createLLMClient(adapter).scorePR(makePR());
+
+    const repair = vi.mocked(adapter.complete).mock.calls[1][0].messages;
+    expect(repair.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
+    expect(repair[1].content).toBe(bad);
+    expect(repair[2].content).toContain("impact");
+    expect(result.llm).toMatchObject({ attempts: 2, inputTokens: 190, outputTokens: 30 });
+  });
+
+  it("gives up after the second invalid response", async () => {
+    const adapter = fakeAdapter("not json");
+
+    await expect(createLLMClient(adapter).scorePR(makePR())).rejects.toMatchObject({
+      kind: "invalid_response",
+    });
+    expect(adapter.complete).toHaveBeenCalledTimes(2);
+    const outcomes = vi.mocked(console.info).mock.calls.map((c) => JSON.parse(c[0] as string).outcome);
+    expect(outcomes).toEqual(["invalid_response", "invalid_response"]);
+  });
+
+  it("does not treat provider errors as repairable", async () => {
+    const adapter = fakeAdapter(valid);
+    vi.mocked(adapter.complete).mockRejectedValue(new LLMError("groq", "rate_limit", "slow down"));
+
+    await expect(createLLMClient(adapter).scorePR(makePR())).rejects.toMatchObject({ kind: "rate_limit" });
+    expect(adapter.complete).toHaveBeenCalledTimes(1);
   });
 });
 

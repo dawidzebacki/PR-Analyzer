@@ -129,6 +129,17 @@ describe("POST /api/analyze", () => {
     expect(cache.set).toHaveBeenCalledWith("repo_abc123", mockAnalysis);
   });
 
+  it("analyzes again when the cached result had failures", async () => {
+    vi.mocked(cache.get).mockReturnValue({
+      ...mockAnalysis,
+      failedPRs: [{ number: 1, title: "t", author: "a", reason: "timeout" }],
+    });
+
+    await POST(jsonRequest({ repoUrl: "https://github.com/owner/repo" }));
+
+    expect(scoring.scorePullRequests).toHaveBeenCalled();
+  });
+
   it("returns 400 for invalid URL", async () => {
     const res = await POST(jsonRequest({ repoUrl: "not-a-url" }));
     const body = await res.json();
@@ -257,6 +268,7 @@ describe("POST /api/analyze", () => {
     ["too_large", 413, "AI_TOO_LARGE"],
     ["auth", 502, "AI_AUTH_ERROR"],
     ["refusal", 502, "AI_ERROR"],
+    ["invalid_response", 502, "AI_INVALID_RESPONSE"],
   ] as const)("maps LLM %s errors to %i %s", async (kind, status, code) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(scoring.scorePullRequests).mockRejectedValue(new LLMError("gemini", kind, "boom"));
