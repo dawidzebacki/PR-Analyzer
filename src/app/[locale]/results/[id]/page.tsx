@@ -9,6 +9,7 @@ import { RepoHeader } from "@/components/dashboard/RepoHeader";
 import { TotalScore } from "@/components/dashboard/TotalScore";
 import { ScoreBreakdown } from "@/components/dashboard/ScoreBreakdown";
 import { PRList } from "@/components/dashboard/PRList";
+import { FailedPRs } from "@/components/dashboard/FailedPRs";
 import { AuthorStats } from "@/components/dashboard/AuthorStats";
 import { Recommendations } from "@/components/dashboard/Recommendations";
 import { ShareBar } from "@/components/dashboard/ShareBar";
@@ -40,6 +41,8 @@ function mapErrorCodeToVariant(code: string): ErrorVariant {
       return "AI_TOO_LARGE";
     case "AI_AUTH_ERROR":
       return "AI_AUTH_ERROR";
+    case "AI_INVALID_RESPONSE":
+      return "AI_INVALID_RESPONSE";
     case "NOT_FOUND":
       return "EXPIRED";
     default:
@@ -85,6 +88,10 @@ export default function ResultsPage({ params }: ResultsPageProps) {
             analyzedAt={data.analyzedAt}
             prCount={data.prs.length}
           />
+
+          {data.failedPRs && (
+            <FailedPRs failedPRs={data.failedPRs} repoUrl={data.repoUrl} />
+          )}
 
           <TotalScore score={data.totalScore} />
 

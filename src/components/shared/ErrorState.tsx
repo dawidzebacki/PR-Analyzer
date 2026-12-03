@@ -27,6 +27,7 @@ export type ErrorVariant =
   | "AI_RATE_LIMIT"
   | "AI_TOO_LARGE"
   | "AI_AUTH_ERROR"
+  | "AI_INVALID_RESPONSE"
   | "ANALYSIS_FAILED"
   | "EXPIRED";
 
@@ -105,6 +106,13 @@ const VARIANTS: Record<ErrorVariant, VariantConfig> = {
     titleKey: "aiAuthErrorTitle",
     messageKey: "aiAuthError",
     actionKey: "actionContactSupport",
+  },
+  AI_INVALID_RESPONSE: {
+    icon: AlertTriangle,
+    severity: "warning",
+    titleKey: "aiInvalidTitle",
+    messageKey: "aiInvalid",
+    actionKey: "actionTryAgain",
   },
   ANALYSIS_FAILED: {
     icon: XCircle,

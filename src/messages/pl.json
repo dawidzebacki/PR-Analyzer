@@ -100,6 +100,16 @@
     "heading": "Wyniki dla {id}"
   },
   "dashboard": {
+    "failedTitle": "{count, plural, one {Nie udało się ocenić # pull requesta} few {Nie udało się ocenić # pull requesty} many {Nie udało się ocenić # pull requestów} other {Nie udało się ocenić # pull requesta}}",
+    "failedSubtitle": "Nie są wliczone w wyniki. Uruchom analizę ponownie, aby spróbować jeszcze raz.",
+    "failureReason": {
+      "invalid_response": "Nieprawidłowa odpowiedź AI",
+      "rate_limit": "Limit zapytań AI",
+      "too_large": "Zbyt duży",
+      "refusal": "Model odmówił",
+      "timeout": "Przekroczony czas",
+      "error": "Błąd oceny"
+    },
     "totalScore": "Wynik całkowity",
     "above90": "Wyjątkowy",
     "above70": "Mocny",
@@ -246,6 +256,9 @@
     "close": "Zamknij"
   },
   "errors": {
+    "AI_INVALID_RESPONSE": "Model AI zwrócił nieprawidłową odpowiedź. Spróbuj ponownie.",
+    "aiInvalidTitle": "Nieprawidłowa odpowiedź AI",
+    "aiInvalid": "Odpowiedź modelu dwa razy nie przeszła walidacji. Spróbuj ponownie.",
     "INVALID_URL": "Podaj prawidłowy URL repozytorium lub pull requesta GitHub.",
     "REPO_NOT_FOUND": "Repozytorium nie znalezione. Sprawdź URL i spróbuj ponownie.",
     "PR_NOT_FOUND": "Pull request nie znaleziony. Sprawdź URL i spróbuj ponownie.",
