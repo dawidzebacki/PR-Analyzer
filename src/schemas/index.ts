@@ -37,6 +37,17 @@ export const authorStatSchema = z.object({
 
 export const prStateSchema = z.enum(["open", "closed"]);
 
+// --- LLM call metadata ---
+
+export const llmCallSchema = z.object({
+  provider: z.enum(["groq", "gemini", "anthropic"]),
+  model: z.string(),
+  promptVersion: z.string(),
+  latencyMs: z.number().min(0),
+  inputTokens: z.number().int().min(0),
+  outputTokens: z.number().int().min(0),
+});
+
 // --- PR Analysis ---
 
 export const prAnalysisSchema = z.object({
@@ -51,6 +62,7 @@ export const prAnalysisSchema = z.object({
   deletions: z.number().int().min(0),
   scores: prScoreSchema,
   summary: z.string(),
+  llm: llmCallSchema.optional(),
 });
 
 // --- Repo Analysis ---

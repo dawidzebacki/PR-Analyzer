@@ -54,7 +54,9 @@ export type PRScope = (typeof PR_SCOPES)[number];
 export const CACHE_TTL_MS = 3_600_000; // 1 hour
 
 // Analysis
-export const ANALYSIS_TIMEOUT_MS = 60_000; // 60s
+// Free-tier token limits can force a minute or more of waiting across 5 PRs.
+// Must stay below the function's maxDuration in vercel.json (300s).
+export const ANALYSIS_TIMEOUT_MS = 280_000;
 
 // App
 export const APP_NAME = "PR Analyzer";

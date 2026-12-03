@@ -1,73 +1,27 @@
-import Groq from "groq-sdk";
 import { z } from "zod/v4";
 
-import { SCORING_WEIGHTS, ANALYSIS_TIMEOUT_MS } from "@/constants";
+import { ANALYSIS_TIMEOUT_MS } from "@/constants";
+import { getLLMClient, type LLMClient } from "@/lib/llm";
+import { calculateTotal } from "@/lib/score";
 import type { ParsedPR } from "@/types/github";
-import type {
-  PRAnalysis,
-  RepoAnalysis,
-  AuthorStats,
-  LLMScoringResponse,
-} from "@/types/scoring";
-import { SCORING_SYSTEM_PROMPT, buildUserPrompt } from "./prompts";
+import type { PRAnalysis, RepoAnalysis, AuthorStats, ScoreResult } from "@/types/scoring";
 
-// --- Groq client ---
+// --- Per-PR scoring ---
 
-const MODEL = "openai/gpt-oss-120b";
-
-let groqClient: Groq | undefined;
-
-// Created on first use: the SDK throws without an API key, which would break `next build`.
-function getGroqClient(): Groq {
-  groqClient ??= new Groq({ apiKey: process.env.GROQ_API_KEY });
-  return groqClient;
-}
-
-// --- Validation ---
-
-const llmResponseSchema = z.object({
-  prs: z.array(
-    z.object({
-      number: z.number().int(),
-      impact: z.number().min(0).max(100),
-      aiLeverage: z.number().min(0).max(100),
-      quality: z.number().min(0).max(100),
-      summary: z.string(),
-    }),
-  ),
-});
-
-// --- Score calculation ---
-
-function calculateTotal(impact: number, aiLeverage: number, quality: number): number {
-  const raw =
-    impact * SCORING_WEIGHTS.impact +
-    aiLeverage * SCORING_WEIGHTS.aiLeverage +
-    quality * SCORING_WEIGHTS.quality;
-  return Math.round(raw);
-}
-
-// --- LLM call ---
-
-async function callLLM(prs: ParsedPR[]): Promise<LLMScoringResponse[]> {
-  const userPrompt = buildUserPrompt(prs);
-
-  const completion = await getGroqClient().chat.completions.create({
-    model: MODEL,
-    response_format: { type: "json_object" },
-    messages: [
-      { role: "system", content: SCORING_SYSTEM_PROMPT },
-      { role: "user", content: userPrompt },
-    ],
-  });
-
-  const text = completion.choices[0]?.message?.content ?? "";
-  return parseLLMResponse(text);
-}
-
-function parseLLMResponse(text: string): LLMScoringResponse[] {
-  const parsed: unknown = JSON.parse(text);
-  return llmResponseSchema.parse(parsed).prs;
+async function scoreWithRetry(
+  client: LLMClient,
+  pr: ParsedPR,
+  signal: AbortSignal,
+): Promise<ScoreResult> {
+  try {
+    return await client.scorePR(pr, { signal });
+  } catch (error) {
+    // Retry once when the model returns something unparseable
+    if (error instanceof SyntaxError || error instanceof z.ZodError) {
+      return client.scorePR(pr, { signal });
+    }
+    throw error;
+  }
 }
 
 // --- Author stats ---
@@ -166,33 +120,22 @@ export async function scorePullRequests(
   prs: ParsedPR[],
   repoUrl: string,
   repoName: string,
+  client: LLMClient = getLLMClient(),
 ): Promise<RepoAnalysis> {
-  let llmScores: LLMScoringResponse[];
+  const signal = AbortSignal.timeout(ANALYSIS_TIMEOUT_MS);
+  const analyses: PRAnalysis[] = [];
 
-  try {
-    llmScores = await Promise.race([
-      callLLM(prs),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error("Analysis timed out")), ANALYSIS_TIMEOUT_MS),
-      ),
-    ]);
-  } catch (error) {
-    // Retry once on JSON parse errors
-    if (error instanceof SyntaxError || error instanceof z.ZodError) {
-      llmScores = await callLLM(prs);
-    } else {
+  // One request per PR, in sequence, to stay within free-tier tokens-per-minute limits.
+  for (const pr of prs) {
+    let result: ScoreResult;
+    try {
+      result = await scoreWithRetry(client, pr, signal);
+    } catch (error) {
+      if (signal.aborted) throw new Error("TIMEOUT");
       throw error;
     }
-  }
 
-  // Map LLM scores to PR analyses
-  const analyses: PRAnalysis[] = prs.map((pr) => {
-    const score = llmScores.find((s) => s.number === pr.number);
-    const impact = score?.impact ?? 50;
-    const aiLeverage = score?.aiLeverage ?? 50;
-    const quality = score?.quality ?? 50;
-
-    return {
+    analyses.push({
       number: pr.number,
       title: pr.title,
       author: pr.author,
@@ -202,15 +145,11 @@ export async function scorePullRequests(
       filesChanged: pr.filesChanged,
       additions: pr.additions,
       deletions: pr.deletions,
-      scores: {
-        impact,
-        aiLeverage,
-        quality,
-        total: calculateTotal(impact, aiLeverage, quality),
-      },
-      summary: score?.summary ?? "No analysis available.",
-    };
-  });
+      scores: result.scores,
+      summary: result.summary,
+      llm: result.llm,
+    });
+  }
 
   // Aggregate scores
   const avgImpact = Math.round(analyses.reduce((s, p) => s + p.scores.impact, 0) / analyses.length);

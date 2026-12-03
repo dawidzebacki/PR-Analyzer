@@ -5,6 +5,7 @@ import type {
   prAnalysisSchema,
   repoAnalysisSchema,
   authorStatSchema,
+  llmCallSchema,
 } from "@/schemas";
 
 export type PRScore = z.infer<typeof prScoreSchema>;
@@ -15,10 +16,11 @@ export type RepoAnalysis = z.infer<typeof repoAnalysisSchema>;
 
 export type AuthorStats = z.infer<typeof authorStatSchema>;
 
-export interface LLMScoringResponse {
+export type LLMCallMetadata = z.infer<typeof llmCallSchema>;
+
+export interface ScoreResult {
   number: number;
-  impact: number;
-  aiLeverage: number;
-  quality: number;
+  scores: PRScore;
   summary: string;
+  llm: LLMCallMetadata;
 }

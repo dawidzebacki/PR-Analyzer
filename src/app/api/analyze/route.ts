@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import Groq from "groq-sdk";
 
 import { analyzeRequestSchema } from "@/schemas";
+import { ANALYSIS_TIMEOUT_MS } from "@/constants";
 import * as cache from "@/lib/cache";
 import {
   parseGitHubUrl,
@@ -14,6 +14,7 @@ import {
   RepoNotFoundError,
   RepoPrivateError,
 } from "@/lib/github";
+import { LLMError } from "@/lib/llm";
 import { scorePullRequests } from "@/lib/scoring";
 import type { ApiResponse, AnalyzeResponse } from "@/types/api";
 
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
     const result = await Promise.race([
       scorePullRequests(prs, repoUrl, repoName),
       new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error("TIMEOUT")), 55_000),
+        setTimeout(() => reject(new Error("TIMEOUT")), ANALYSIS_TIMEOUT_MS),
       ),
     ]);
 
@@ -127,22 +128,21 @@ function handleError(error: unknown): NextResponse<ApiResponse<never>> {
     );
   }
 
-  // Groq API errors (e.g. rate limit, auth)
-  if (error instanceof Groq.APIError) {
-    console.error("[analyze] Groq error:", error.status, error.message);
-    if (error.status === 429) {
+  if (error instanceof LLMError) {
+    console.error("[analyze] LLM error:", error.provider, error.status, error.message);
+    if (error.kind === "rate_limit") {
       return NextResponse.json(
         { success: false, error: "AI rate limit reached. Please try again in a minute.", code: "AI_RATE_LIMIT" },
         { status: 429 },
       );
     }
-    if (error.status === 413) {
+    if (error.kind === "too_large") {
       return NextResponse.json(
         { success: false, error: "Request too large for AI model. Narrow your filters.", code: "AI_TOO_LARGE" },
         { status: 413 },
       );
     }
-    if (error.status === 401 || error.status === 403) {
+    if (error.kind === "auth" || error.kind === "config") {
       return NextResponse.json(
         { success: false, error: "AI service authentication failed.", code: "AI_AUTH_ERROR" },
         { status: 502 },
