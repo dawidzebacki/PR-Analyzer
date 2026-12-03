@@ -89,7 +89,7 @@ total = impact * 0.35 + aiLeverage * 0.25 + quality * 0.40
 - Max 20 merged PRs per analysis (most recent)
 - GitHub API: 60 req/h without token, 5000 with token
 - Cache: in-memory Map, TTL 1 hour
-- Analysis timeout: max 60s
+- Analysis timeout: max 280s (function limit 300s) — free-tier token limits force waits between PRs
 - No merged PRs → clear message, suggest a different repo
 - Private repo → access denied message
 - Rate limit → message + suggest token

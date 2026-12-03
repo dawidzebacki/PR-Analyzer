@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { POST } from "./route";
 import * as cache from "@/lib/cache";
 import * as github from "@/lib/github";
+import { LLMError } from "@/lib/llm";
 import * as scoring from "@/lib/scoring";
 import type { RepoAnalysis } from "@/types/scoring";
 
@@ -249,5 +250,20 @@ describe("POST /api/analyze", () => {
     expect(res.status).toBe(500);
     expect(body.success).toBe(false);
     expect(body.code).toBe("INTERNAL_ERROR");
+  });
+
+  it.each([
+    ["rate_limit", 429, "AI_RATE_LIMIT"],
+    ["too_large", 413, "AI_TOO_LARGE"],
+    ["auth", 502, "AI_AUTH_ERROR"],
+    ["refusal", 502, "AI_ERROR"],
+  ] as const)("maps LLM %s errors to %i %s", async (kind, status, code) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(scoring.scorePullRequests).mockRejectedValue(new LLMError("gemini", kind, "boom"));
+
+    const res = await POST(jsonRequest({ repoUrl: "https://github.com/owner/repo" }));
+
+    expect(res.status).toBe(status);
+    expect((await res.json()).code).toBe(code);
   });
 });

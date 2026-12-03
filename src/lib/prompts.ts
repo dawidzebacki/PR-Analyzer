@@ -1,6 +1,14 @@
 import type { ParsedPR } from "@/types/github";
 
-export const SCORING_SYSTEM_PROMPT = `You are an expert code reviewer analyzing GitHub pull requests. Score each PR on three dimensions (0-100):
+export const PROMPT_VERSION = "score.v1";
+
+// Keeps one request within Groq's free-tier limit of 8K tokens per minute.
+export const MAX_FILES = 10;
+export const MAX_PATCH_CHARS = 2_000;
+export const MAX_DIFF_CHARS = 14_000;
+export const MAX_DESCRIPTION_CHARS = 3_000;
+
+export const SCORING_SYSTEM_PROMPT = `You are an expert code reviewer analyzing a GitHub pull request. Score it on three dimensions (0-100):
 
 ## Impact (0-100)
 Does the PR deliver real value?
@@ -36,54 +44,52 @@ Engineering quality of the PR:
 - 0-19: Very low quality or broken
 
 ## Response Format
-Respond with a JSON object containing a single key "prs" holding an array. Each element corresponds to one PR (in the same order as provided):
+Respond with a single JSON object:
 \`\`\`json
 {
-  "prs": [
-    {
-      "number": 1,
-      "impact": 75,
-      "aiLeverage": 60,
-      "quality": 80,
-      "summary": "One sentence describing what the PR does and its strengths/weaknesses."
-    }
-  ]
+  "impact": 75,
+  "aiLeverage": 60,
+  "quality": 80,
+  "summary": "One sentence describing what the PR does and its strengths/weaknesses."
 }
 \`\`\`
 
 IMPORTANT:
 - Return ONLY the JSON object, no markdown fences, no extra text.
 - Scores must be integers 0-100.
-- The "number" field must match the PR number provided.
 - The "summary" must be concise (1-2 sentences max).
-- Analyze each PR independently based on the diff and metadata provided.`;
+- Base the scores on the diff and metadata provided.`;
 
-export function buildUserPrompt(prs: ParsedPR[]): string {
-  const prBlocks = prs.map((pr) => {
-    const filesSection = pr.files
-      .slice(0, 10)
-      .map((f) => {
-        const patch = f.patch.length > 2000 ? f.patch.slice(0, 2000) + "\n... (truncated)" : f.patch;
-        return `### ${f.filename}\n\`\`\`diff\n${patch}\n\`\`\``;
-      })
-      .join("\n\n");
+function truncate(text: string, limit: number): string {
+  return text.length > limit ? `${text.slice(0, limit)}\n... (truncated)` : text;
+}
 
-    const extraFiles = pr.files.length > 10 ? `\n(+${pr.files.length - 10} more files not shown)` : "";
+export function buildUserPrompt(pr: ParsedPR): string {
+  const blocks: string[] = [];
+  let remaining = MAX_DIFF_CHARS;
 
-    const statusLine = pr.mergedAt
-      ? `- **Merged at:** ${pr.mergedAt}`
-      : `- **State:** ${pr.state} (not merged)`;
+  for (const file of pr.files.slice(0, MAX_FILES)) {
+    if (remaining <= 0) break;
+    const patch = truncate(file.patch, Math.min(MAX_PATCH_CHARS, remaining));
+    remaining -= Math.min(file.patch.length, MAX_PATCH_CHARS);
+    blocks.push(`### ${file.filename}\n\`\`\`diff\n${patch}\n\`\`\``);
+  }
 
-    return `---
+  const hidden = pr.files.length - blocks.length;
+  const extraFiles = hidden > 0 ? `\n(+${hidden} more files not shown)` : "";
+
+  const statusLine = pr.mergedAt
+    ? `- **Merged at:** ${pr.mergedAt}`
+    : `- **State:** ${pr.state} (not merged)`;
+
+  return `Analyze the following pull request.
+
 ## PR #${pr.number}: ${pr.title}
 - **Author:** ${pr.author}
 ${statusLine}
 - **Files changed:** ${pr.filesChanged} (+${pr.additions} -${pr.deletions})
-- **Description:** ${pr.description || "(no description)"}
+- **Description:** ${truncate(pr.description, MAX_DESCRIPTION_CHARS) || "(no description)"}
 
 ### Changed files:
-${filesSection}${extraFiles}`;
-  });
-
-  return `Analyze the following ${prs.length} pull request(s):\n\n${prBlocks.join("\n\n")}`;
+${blocks.join("\n\n")}${extraFiles}`;
 }
