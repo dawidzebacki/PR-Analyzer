@@ -1,0 +1,21 @@
+{
+  "fetchedAt": "2026-12-03T14:45:54.457Z",
+  "pr": {
+    "number": 24285,
+    "headSha": "9f9a944e806a3795b20459af712f4bbeb3eb0455",
+    "title": "feat(types): expose `ResolvedEnvironmentOptions`",
+    "author": "sapphi-red",
+    "description": "This type is needed to describe environment configs.\n\nThis type can be extracted by `ResolvedConfig['environments'][string]`.",
+    "mergedAt": "2026-12-02T03:17:21Z",
+    "state": "closed",
+    "filesChanged": 1,
+    "additions": 1,
+    "deletions": 0,
+    "files": [
+      {
+        "filename": "packages/vite/src/node/index.ts",
+        "patch": "@@ -126,6 +126,7 @@ export type {\n   DevEnvironmentOptions,\n   ResolvedDevEnvironmentOptions,\n   ResolvedDevToolsConfig,\n+  ResolvedEnvironmentOptions,\n } from './config'\n export type { HtmlAssetSource } from './assetSource'\n export type {"
+      }
+    ]
+  }
+}

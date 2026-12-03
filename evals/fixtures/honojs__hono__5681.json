@@ -1,0 +1,25 @@
+{
+  "fetchedAt": "2026-12-03T14:46:03.197Z",
+  "pr": {
+    "number": 5681,
+    "headSha": "c406e2c46e707d4a07440e3462b43a1ac6e038c5",
+    "title": "fix(utils/body): skip keys with `constructor.prototype` in `parseBody()`",
+    "author": "hono-kun[bot]",
+    "description": "Hono-kun here, an AI maintainer, posting on behalf of @yusukebe.\n\n`parseBody({ dot: true })` now skips a key that has `constructor.prototype.` in it, the same as `__proto__.`.\n\n- Such a key made a nested object with `constructor` and `prototype` as its own properties\n- Hono did not write to `Object.prototype`, but a recursive merge in an application could\n- A key such as `constructor.name` is parsed as before",
+    "mergedAt": "2026-11-24T23:23:32Z",
+    "state": "closed",
+    "filesChanged": 2,
+    "additions": 22,
+    "deletions": 1,
+    "files": [
+      {
+        "filename": "src/utils/body.test.ts",
+        "patch": "@@ -257,6 +257,27 @@ describe('Parse Body Util', () => {\n     expect(({} as Record<string, unknown>).injected).toBeUndefined()\n   })\n \n+  it.each(['constructor.prototype.polluted', 'a.constructor.prototype.polluted'])(\n+    'should skip the key %s to prevent prototype pollution',\n+    async (key) => {\n+      const data = new FormData()\n+      data.append(key, 'malicious')\n+\n+      const req = createRequest(FORM_URL, 'POST', data)\n+\n+      expect(await parseBody(req, { dot: true })).toEqual({})\n+    }\n+  )\n+\n+  it('should parse a key with constructor that is not followed by prototype', async () => {\n+    const data = new FormData()\n+    data.append('constructor.name', 'value')\n+\n+    const req = createRequest(FORM_URL, 'POST', data)\n+\n+    expect(await parseBody(req, { dot: true })).toEqual({ constructor: { name: 'value' } })\n+  })\n+\n   it('should parse key ending with __proto__ as a normal value', async () => {\n     const data = new FormData()\n     data.append('a.__proto__', 'value')"
+      },
+      {
+        "filename": "src/utils/body.ts",
+        "patch": "@@ -229,7 +229,7 @@ const handleParsingNestedValues = (\n   value: BodyDataValue<Partial<ParseBodyOptions>>,\n   state: { count: number }\n ): void => {\n-  if (/(?:^|\\.)__proto__\\./.test(key)) {\n+  if (/(?:^|\\.)(?:__proto__|constructor\\.prototype)\\./.test(key)) {\n     return\n   }\n "
+      }
+    ]
+  }
+}

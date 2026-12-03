@@ -1,0 +1,25 @@
+{
+  "fetchedAt": "2026-12-03T14:46:29.202Z",
+  "pr": {
+    "number": 347180,
+    "headSha": "a873a29174cd4e961a088c7122529feb36479407",
+    "title": "Validate custom agent MCP and HTTP hook URLs",
+    "author": "Copilot",
+    "description": "Custom agent diagnostics missed malformed remote MCP and HTTP hook URLs, including `https://` values without a host.\n\n- **Validation:** Require both URL types to parse as HTTP or HTTPS and include a hostname.\n- **Example:** These values now produce diagnostics:\n  ```yaml\n  mcp-servers:\n    remote:\n      type: http\n      url: \"https://\"\n      tools: [fetch]\n  hooks:\n    preToolUse:\n      - type: http\n        url: \"not-a-url\"\n  ```\n\n<!-- START COPILOT CODING AGENT SUFFIX -->\n\n- Fixes #344381",
+    "mergedAt": "2026-11-13T21:27:00Z",
+    "state": "closed",
+    "filesChanged": 2,
+    "additions": 46,
+    "deletions": 1,
+    "files": [
+      {
+        "filename": "src/vs/workbench/contrib/chat/common/promptSyntax/languageProviders/promptValidator.ts",
+        "patch": "@@ -1189,7 +1189,7 @@ export class PromptValidator {\n \t\t\t\tcontinue;\n \t\t\t}\n \t\t\tif (name === 'url') {\n-\t\t\t\tif (property.value.type !== 'scalar' || !/^https?:\\/\\//i.test(property.value.value)) {\n+\t\t\t\tif (property.value.type !== 'scalar' || !isHttpUrl(property.value.value)) {\n \t\t\t\t\treport(toMarker(localize('promptValidator.httpHookUrlInvalid', \"The 'url' property in an HTTP hook action must be an HTTP or HTTPS URL.\"), property.value.range, MarkerSeverity.Error));\n \t\t\t\t}\n \t\t\t} else if (name === 'headers') {\n@@ -1548,9 +1548,15 @@ export class PromptValidator {\n \t\t\t\t}\n \t\t\t\tcase 'command':\n \t\t\t\tcase 'cwd':\n+\t\t\t\t\tif (property.value.type !== 'scalar') {\n+\t\t\t\t\t\treport(toMarker(localize('promptValidator.mcpServerPropertyMustBeString', \"The '{0}' property for MCP server '{1}' must be a string.\", propertyName, name), property.value.range, MarkerSeverity.Error));\n+\t\t\t\t\t}\n+\t\t\t\t\tbreak;\n \t\t\t\tcase 'url':\n \t\t\t\t\tif (property.value.type !== 'scalar') {\n \t\t\t\t\t\treport(toMarker(localize('promptValidator.mcpServerPropertyMustBeString', \"The '{0}' property for MCP server '{1}' must be a string.\", propertyName, name), property.value.range, MarkerSeverity.Error));\n+\t\t\t\t\t} else if (!isHttpUrl(property.value.value)) {\n+\t\t\t\t\t\treport(toMarker(localize('promptValidator.mcpServerUrlInvalid', \"The 'url' property for MCP server '{0}' must be an HTTP or HTTPS URL.\", name), property.value.range, MarkerSeverity.Error));\n \t\t\t\t\t}\n \t\t\t\t\tbreak;\n \t\t\t\tcase 'args':\n@@ -1623,6 +1629,14 @@ function isNullScalar(value: IValue): boolean {\n \treturn value.type === 'scalar' && value.value === 'null' && value.format === 'none';\n }\n \n+function isHttpUrl(value: string): boolean {\n+\tif (!URL.canParse(value)) {\n+\t\treturn false;\n+\t}\n+\tconst url = new URL(value);\n+\treturn (url.protocol === 'http:' || url.protocol === 'https:') && !!url.hostname;\n+}\n+\n function formatAttributeTypes(types: readonly IValue['type'][], allowNull = false): string {\n \tconst labels: string[] = types.map(type => {\n \t\tswitch (type) {"
+      },
+      {
+        "filename": "src/vs/workbench/contrib/chat/test/browser/promptSyntax/languageProviders/promptValidator.test.ts",
+        "patch": "@@ -975,6 +975,37 @@ suite('PromptValidator', () => {\n \t\t\t});\n \t\t}\n \n+\t\ttest('github-copilot reports malformed HTTP hook and remote MCP URLs', async () => {\n+\t\t\tconst content = [\n+\t\t\t\t'---',\n+\t\t\t\t'target: github-copilot',\n+\t\t\t\t'description: Test',\n+\t\t\t\t'hooks:',\n+\t\t\t\t'  preToolUse:',\n+\t\t\t\t'    - type: http',\n+\t\t\t\t'      url: \"not-a-url\"',\n+\t\t\t\t'    - type: http',\n+\t\t\t\t'      url: \"https://\"',\n+\t\t\t\t'mcp-servers:',\n+\t\t\t\t'  invalid:',\n+\t\t\t\t'    type: http',\n+\t\t\t\t'    url: \"not-a-url\"',\n+\t\t\t\t'    tools: [fetch]',\n+\t\t\t\t'  missingHost:',\n+\t\t\t\t'    type: http',\n+\t\t\t\t'    url: \"https://\"',\n+\t\t\t\t'    tools: [fetch]',\n+\t\t\t\t'---',\n+\t\t\t].join('\\n');\n+\n+\t\t\tassert.deepStrictEqual((await validate(content, PromptsType.agent)).map(marker => marker.message), [\n+\t\t\t\t`The 'url' property in an HTTP hook action must be an HTTP or HTTPS URL.`,\n+\t\t\t\t`The 'url' property in an HTTP hook action must be an HTTP or HTTPS URL.`,\n+\t\t\t\t`The 'url' property for MCP server 'invalid' must be an HTTP or HTTPS URL.`,\n+\t\t\t\t`The 'url' property for MCP server 'missingHost' must be an HTTP or HTTPS URL.`,\n+\t\t\t]);\n+\t\t});\n+\n \t\tconst githubCopilotSchemaCases: [name: string, header: string[], expected: string[]][] = [\n \t\t\t['github-copilot agent rejects invalid hook action combinations', [\n \t\t\t\t'description: Test',"
+      }
+    ]
+  }
+}

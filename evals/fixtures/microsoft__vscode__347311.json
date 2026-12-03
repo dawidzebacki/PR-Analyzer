@@ -1,0 +1,25 @@
+{
+  "fetchedAt": "2026-12-03T14:46:27.037Z",
+  "pr": {
+    "number": 347311,
+    "headSha": "eff8e527c180cd23f0518265d25e259817881dc4",
+    "title": "Use product icon theme font for comment gutter add button",
+    "author": "Copilot",
+    "description": "With a product icon theme that overrides `plus`, the comment add button in the editor gutter shows its background but no glyph. The hover rule in `review.css` takes the glyph character from the theme but then forces the `codicon` font, so the character comes from one font and the font from another:\n\n```css\ncontent: var(--vscode-icon-plus-content);\nfont-family: var(--vscode-icon-plus-font-family);\nfont-family: \"codicon\"; /* overrides the theme font */\n```\n\n### Changes\n\n- **`comments/browser/media/review.css`**: removes the hardcoded `font-family: \"codicon\"` from the `.comment-diff-added:hover` / `.line-hover` `::before` rule. Default-theme users see no change: `iconsStyleSheet.ts` defines `--vscode-icon-plus-font-family` for every theme and sets it to `'codicon'` when the theme doesn't override the icon.\n- **New `comments/test/browser/commentGlyphStyles.test.ts`**: sets theme font and content variables, then checks the computed `::before` `content` and `fontFamily` of the four gutter glyphs: add (`line-hover`), `comment-thread`, `comment-thread-unresolved` and `comment-thread-draft`. Before the fix, only the add button resolved to `codicon`. Hover can't be simulated in a unit test, so `.comment-diff-added` on hover is covered through `line-hover`, which shares the rule.\n\n<!-- START COPILOT CODING AGENT SUFFIX -->\n\n- Fixes #347278",
+    "mergedAt": "2026-11-11T12:02:25Z",
+    "state": "closed",
+    "filesChanged": 2,
+    "additions": 39,
+    "deletions": 1,
+    "files": [
+      {
+        "filename": "src/vs/workbench/contrib/comments/browser/media/review.css",
+        "patch": "@@ -578,7 +578,6 @@ div.preview.inline .monaco-editor .comment-range-glyph {\n .monaco-editor .margin-view-overlays .comment-range-glyph.line-hover:before {\n \tcontent: var(--vscode-icon-plus-content);\n \tfont-family: var(--vscode-icon-plus-font-family);\n-\tfont-family: \"codicon\";\n \tborder-radius: 3px;\n \twidth: 18px !important;\n \tmargin-left: -5px;"
+      },
+      {
+        "filename": "src/vs/workbench/contrib/comments/test/browser/commentGlyphStyles.test.ts",
+        "patch": "@@ -0,0 +1,39 @@\n+/*---------------------------------------------------------------------------------------------\n+ *  Copyright (c) Microsoft Corporation. All rights reserved.\n+ *  Licensed under the MIT License. See License.txt in the project root for license information.\n+ *--------------------------------------------------------------------------------------------*/\n+\n+import assert from 'assert';\n+import * as dom from '../../../../../base/browser/dom.js';\n+import { mainWindow } from '../../../../../base/browser/window.js';\n+import { toDisposable } from '../../../../../base/common/lifecycle.js';\n+import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';\n+import '../../browser/media/review.css';\n+\n+suite('Comment Glyph Styles', () => {\n+\tconst store = ensureNoDisposablesAreLeakedInTestSuite();\n+\n+\ttest('gutter glyphs use the product icon theme font and character', () => {\n+\t\tconst editor = dom.$('.monaco-editor');\n+\t\tfor (const icon of ['plus', 'comment-add', 'comment-unresolved', 'comment-draft']) {\n+\t\t\teditor.style.setProperty(`--vscode-icon-${icon}-font-family`, '\"product-icon-theme-font\"');\n+\t\t\teditor.style.setProperty(`--vscode-icon-${icon}-content`, '\"\\\\f13c\"');\n+\t\t}\n+\t\tconst line = dom.append(dom.append(editor, dom.$('.margin-view-overlays')), dom.$('div'));\n+\t\tmainWindow.document.body.appendChild(editor);\n+\t\tstore.add(toDisposable(() => editor.remove()));\n+\n+\t\tconst actual = ['line-hover', 'comment-thread', 'comment-thread-unresolved', 'comment-thread-draft'].map(className => {\n+\t\t\tconst glyph = dom.append(line, dom.$(`.comment-range-glyph.${className}`));\n+\t\t\tconst style = mainWindow.getComputedStyle(glyph, '::before');\n+\t\t\treturn { className, content: style.content, fontFamily: style.fontFamily };\n+\t\t});\n+\n+\t\tassert.deepStrictEqual(actual, [\n+\t\t\t{ className: 'line-hover', content: '\"\\uf13c\"', fontFamily: 'product-icon-theme-font' },\n+\t\t\t{ className: 'comment-thread', content: '\"\\uf13c\"', fontFamily: 'product-icon-theme-font' },\n+\t\t\t{ className: 'comment-thread-unresolved', content: '\"\\uf13c\"', fontFamily: 'product-icon-theme-font' },\n+\t\t\t{ className: 'comment-thread-draft', content: '\"\\uf13c\"', fontFamily: 'product-icon-theme-font' },\n+\t\t]);\n+\t});\n+});"
+      }
+    ]
+  }
+}

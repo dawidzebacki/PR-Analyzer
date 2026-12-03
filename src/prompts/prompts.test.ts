@@ -10,6 +10,7 @@ import type { ScoringPrompt } from "./types";
 // Exercises both truncation limits and the file cap. Changing it changes the fingerprints.
 const pr: ParsedPR = {
   number: 1,
+  headSha: "abc123",
   title: "feat: fingerprint",
   author: "octocat",
   description: "d".repeat(4_000),

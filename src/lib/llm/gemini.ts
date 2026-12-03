@@ -1,14 +1,14 @@
 import { z } from "zod/v4";
 
 import { errorFromStatus, LLMError, requireApiKey } from "./errors";
-import type { LLMAdapter } from "./types";
+import type { AdapterOptions, LLMAdapter } from "./types";
 
 export const GEMINI_DEFAULT_MODEL = "gemini-3.6-flash";
 
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
 const RETRYABLE_STATUSES = [429, 500, 502, 503, 504];
-const MAX_RETRIES = 2;
+const DEFAULT_MAX_RETRIES = 2;
 
 function sleep(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -26,10 +26,15 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 // The Groq and Anthropic SDKs retry transient failures; plain fetch needs it spelled out.
-async function fetchWithRetry(url: string, init: RequestInit, baseDelayMs: number): Promise<Response> {
+async function fetchWithRetry(
+  url: string,
+  init: RequestInit,
+  baseDelayMs: number,
+  maxRetries: number,
+): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(url, init);
-    if (res.ok || attempt >= MAX_RETRIES || !RETRYABLE_STATUSES.includes(res.status)) return res;
+    if (res.ok || attempt >= maxRetries || !RETRYABLE_STATUSES.includes(res.status)) return res;
     const retryAfter = Number(res.headers.get("retry-after"));
     const delay = retryAfter > 0 ? retryAfter * 1000 : baseDelayMs * 2 ** attempt;
     await sleep(delay, init.signal ?? undefined);
@@ -64,7 +69,10 @@ const geminiResponseSchema = z.object({
 export function createGeminiAdapter(
   apiKey: string | undefined,
   model: string = GEMINI_DEFAULT_MODEL,
-  { retryDelayMs = 2_000 }: { retryDelayMs?: number } = {},
+  {
+    retryDelayMs = 2_000,
+    maxRetries = DEFAULT_MAX_RETRIES,
+  }: AdapterOptions & { retryDelayMs?: number } = {},
 ): LLMAdapter {
   const key = requireApiKey("gemini", "GEMINI_API_KEY", apiKey);
 
@@ -84,7 +92,7 @@ export function createGeminiAdapter(
           generationConfig: { responseMimeType: "application/json" },
         }),
         signal,
-      }, retryDelayMs);
+      }, retryDelayMs, maxRetries);
 
       if (!res.ok) {
         const body = await res.text();

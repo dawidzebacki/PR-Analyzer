@@ -1,3 +1,5 @@
+import type { LLMCallMetadata } from "@/types/scoring";
+
 import type { ProviderName } from "./types";
 
 export type LLMErrorKind =
@@ -11,6 +13,9 @@ export type LLMErrorKind =
   | "api";
 
 export class LLMError extends Error {
+  /** Set when tokens were spent before the failure, e.g. two invalid responses. */
+  usage?: LLMCallMetadata;
+
   constructor(
     public provider: ProviderName,
     public kind: LLMErrorKind,

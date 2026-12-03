@@ -3,7 +3,7 @@ import { createLLMClient, type LLMClient } from "./client";
 import { LLMError } from "./errors";
 import { createGeminiAdapter } from "./gemini";
 import { createGroqAdapter } from "./groq";
-import { PROVIDERS, type LLMAdapter, type ProviderName } from "./types";
+import { PROVIDERS, type AdapterOptions, type LLMAdapter, type ProviderName } from "./types";
 
 export { createLLMClient } from "./client";
 export type { LLMClient, ScoreOptions } from "./client";
@@ -26,14 +26,14 @@ export function resolveProvider(env: Env = process.env): ProviderName {
   return provider;
 }
 
-export function createAdapter(env: Env = process.env): LLMAdapter {
+export function createAdapter(env: Env = process.env, options: AdapterOptions = {}): LLMAdapter {
   switch (resolveProvider(env)) {
     case "groq":
-      return createGroqAdapter(env.GROQ_API_KEY, env.GROQ_MODEL || undefined);
+      return createGroqAdapter(env.GROQ_API_KEY, env.GROQ_MODEL || undefined, options);
     case "gemini":
-      return createGeminiAdapter(env.GEMINI_API_KEY, env.GEMINI_MODEL || undefined);
+      return createGeminiAdapter(env.GEMINI_API_KEY, env.GEMINI_MODEL || undefined, options);
     case "anthropic":
-      return createAnthropicAdapter(env.ANTHROPIC_API_KEY, env.ANTHROPIC_MODEL || undefined);
+      return createAnthropicAdapter(env.ANTHROPIC_API_KEY, env.ANTHROPIC_MODEL || undefined, options);
   }
 }
 

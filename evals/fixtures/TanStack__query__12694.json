@@ -1,0 +1,25 @@
+{
+  "fetchedAt": "2026-12-03T14:46:17.696Z",
+  "pr": {
+    "number": 12694,
+    "headSha": "4acdb7de4d5fdcb8c47180ee88ef5fb1765981d2",
+    "title": "chore(knip): rename 'knip.ts' to 'knip.config.ts' to match the other root config files",
+    "author": "sukvvon",
+    "description": "## 🎯 Changes\n\n- Rename `knip.ts` to `knip.config.ts`, so it follows the same `*.config.ts` naming as `oxfmt.config.ts` and `oxlint.config.ts` at the root. Knip finds `knip.config.ts` by default, so no `--config` flag is needed.\n- Remove the separate `knip.ts` entry from `include` in the root `tsconfig.json`, since `*.config.*` now covers the file.\n\n## ✅ Checklist\n\n- [x] I have followed the steps in the [Contributing guide](https://github.com/TanStack/query/blob/main/CONTRIBUTING.md).\n- [x] I have tested code changes locally with `pnpm run test:pr`, or these tests do not apply to this pull request.\n- [x] I have followed the [AI contribution policy](https://github.com/TanStack/query/blob/main/AI_POLICY.md) and fully understand the code in this pull request, including any code generated with AI assistance.\n\n## 🚀 Release Impact\n\n- [ ] This change affects published code, and I have generated a [changeset](https://github.com/changesets/changesets/blob/main/docs/adding-a-changeset.md).\n- [x] This change is docs/CI/dev-only (no release).\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai -->\n\n<!-- coderabbit-ai-generated:v1 -->\n\n## Summary by CodeRabbit\n\n* **Chores**\n  * Updated project configuration. There are no changes to app functionality or the end-user experience.\n\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->",
+    "mergedAt": "2026-11-24T11:06:02Z",
+    "state": "closed",
+    "filesChanged": 2,
+    "additions": 1,
+    "deletions": 1,
+    "files": [
+      {
+        "filename": "knip.config.ts",
+        "patch": ""
+      },
+      {
+        "filename": "tsconfig.json",
+        "patch": "@@ -31,5 +31,5 @@\n     \"target\": \"ES2020\",\n     \"types\": [\"node\"]\n   },\n-  \"include\": [\"*.config.*\", \"knip.ts\"]\n+  \"include\": [\"*.config.*\"]\n }"
+      }
+    ]
+  }
+}

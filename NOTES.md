@@ -27,6 +27,8 @@ Will be distilled into README sections (Design Decisions, AI Usage, What I'd Do 
 - feat/structured-output: One invalid answer gets one repair call with the validation error; the total is always computed in code
 - feat/structured-output: A failed PR is listed separately and left out of totals instead of failing the whole analysis; partial results are not reused on re-analysis
 - feat/prompt-versioning: Released prompts are frozen by a hash of everything the model receives, so a stored version id always means the same prompt
+- feat/evals: PR snapshots are committed, so eval runs are reproducible and need no GitHub calls
+- feat/evals: The harness disables SDK retries and paces itself, so latency excludes rate-limit waiting
 
 ## Issues & Fixes
 

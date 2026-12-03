@@ -23,6 +23,11 @@ export interface LLMResponse {
   outputTokens: number;
 }
 
+export interface AdapterOptions {
+  /** Retries for transient failures. The eval harness sets 0 and paces calls itself. */
+  maxRetries?: number;
+}
+
 export interface LLMAdapter {
   provider: ProviderName;
   model: string;

@@ -1,0 +1,25 @@
+{
+  "fetchedAt": "2026-12-03T14:46:30.266Z",
+  "pr": {
+    "number": 38519,
+    "headSha": "7a08b0be2d49009fd2e133a785fd41af1e397b88",
+    "title": "[RN] Restore react-native/setup-env import in the Fabric renderer",
+    "author": "rubennorte",
+    "description": "## Summary\n\n#38172 deleted the legacy event pipeline, including `ReactNativeInjectionShared.js`. That file was also the only module importing `react-native/setup-env`, which sets up the globals React Native needs. `ReactFabric.js` loaded it through `./ReactFabricInjection` as its first import, so setup-env always ran before the rest of the renderer. Removing the injection files removed that import too.\n\nThis restores `import 'react-native/setup-env'` directly in `ReactFabric.js`, as the first runtime import (where `./ReactFabricInjection` used to be). The Jest mock, the Flow declaration and the rollup externals for `react-native/setup-env` were never removed, so nothing else needs to change.\n\n## How did you test this change?\n\nAdded a test to `ReactFabric-test.internal.js` that mocks `react-native/setup-env` and checks that requiring `react-native-renderer/fabric` loads it. Without the import, it fails (`Expected number of calls: 1, Received number of calls: 0`). The existing tests didn't catch the regression because none of them checks that setup-env gets loaded.\n\n```\nyarn test packages/react-native-renderer                  # 42/42\nyarn test --prod packages/react-native-renderer           # 42/42\nyarn test -r=www-modern packages/react-native-renderer    # 42/42\nyarn test -r=xplat packages/react-native-renderer         # 42/42\nyarn flow fabric                                          # no errors\nyarn prettier && yarn linc                                # clean\n```\n",
+    "mergedAt": "2026-12-02T19:13:41Z",
+    "state": "closed",
+    "filesChanged": 2,
+    "additions": 25,
+    "deletions": 0,
+    "files": [
+      {
+        "filename": "packages/react-native-renderer/src/ReactFabric.js",
+        "patch": "@@ -12,6 +12,14 @@ import type {ElementRef, Element, ElementType} from 'react';\n import type {FiberRoot} from 'react-reconciler/src/ReactInternalTypes';\n import type {RenderRootOptions} from './ReactNativeTypes';\n \n+/**\n+ * Make sure essential globals are available and are patched correctly. Please don't remove this\n+ * line. Bundles created by react-packager `require` it before executing any application code. This\n+ * ensures it exists in the dependency graph and can be `require`d.\n+ */\n+// Module provided by RN:\n+import 'react-native/setup-env';\n+\n import {\n   batchedUpdates as batchedUpdatesImpl,\n   discreteUpdates,"
+      },
+      {
+        "filename": "packages/react-native-renderer/src/__tests__/ReactFabric-test.internal.js",
+        "patch": "@@ -1415,3 +1415,20 @@ describe('ReactFabric flushSync', () => {\n     assertLog(['render:1', 'layout:1', 'after']);\n   });\n });\n+\n+describe('ReactFabric initialization', () => {\n+  it('loads react-native/setup-env when the renderer is required', () => {\n+    jest.resetModules();\n+    const setupEnv = jest.fn();\n+    jest.doMock('react-native/setup-env', () => {\n+      setupEnv();\n+      return {};\n+    });\n+\n+    require('react-native/Libraries/ReactPrivate/InitializeNativeFabricUIManager');\n+    expect(setupEnv).not.toHaveBeenCalled();\n+\n+    require('react-native-renderer/fabric');\n+    expect(setupEnv).toHaveBeenCalledTimes(1);\n+  });\n+});"
+      }
+    ]
+  }
+}

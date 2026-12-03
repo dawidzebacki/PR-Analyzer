@@ -1,0 +1,21 @@
+{
+  "fetchedAt": "2026-12-03T14:45:59.652Z",
+  "pr": {
+    "number": 24304,
+    "headSha": "2ce384923abe8b9433d8091deff5d7f08f2b118e",
+    "title": "fix(scanner): reset `scriptRE` lastIndex before matching HTML scripts",
+    "author": "btea",
+    "description": "<!--\r\n- What is this PR solving? Write a clear and concise description.\r\n- Reference the issues it solves (e.g. `fixes #123`).\r\n- What other alternatives have you explored?\r\n- Are there any parts you think require more attention from reviewers?\r\n\r\nAlso, please make sure you do the following:\r\n\r\n- Read the Contributing Guidelines at https://github.com/vitejs/vite/blob/main/CONTRIBUTING.md.\r\n- Check that there isn't already a PR that solves the problem the same way. If you find a duplicate, please help us review it. If you've solved it in a different way, clarify what is different and link the other PRs in the PR description.\r\n- Update the corresponding documentation if needed.\r\n- Include relevant tests that fail without this PR but pass with it. If the tests are not included, explain why.\r\n\r\nIf you have used AI:\r\n\r\n- Read the AI Policy at https://github.com/vitejs/vite/blob/main/CONTRIBUTING.md#ai-policy.\r\n- Keep the PR description and discussion concise. Use your own words, do not let AI write for you.\r\n- Disclose and describe how you have reviewed its code, e.g. the thought process and decisions that lead to the final code.\r\n\r\nThank you for contributing to Vite!\r\n-->\r\nAlthough the scriptRE call works fine in the current source code repository, this variable is exported. So, if a user uses this variable to make a test call, it will cause lastIndex to move. Therefore, resetting it before the internal call is a security precaution.\r\n\r\nrefer to https://github.com/vitejs/vite/blob/c126c33a8bf9d7b7ad0adce2a37d8b434c6a76c3/packages/vite/src/node/__tests__/scan.spec.ts#L20",
+    "mergedAt": null,
+    "state": "open",
+    "filesChanged": 1,
+    "additions": 1,
+    "deletions": 0,
+    "files": [
+      {
+        "filename": "packages/vite/src/node/optimizer/scan.ts",
+        "patch": "@@ -464,6 +464,7 @@ function rolldownScanPlugin(\n     const isHtml = id.endsWith('.html')\n     let js = ''\n     let scriptId = 0\n+    scriptRE.lastIndex = 0\n     const matches = raw.matchAll(scriptRE)\n     for (const [, openTag, content] of matches) {\n       const typeMatch = typeRE.exec(openTag)"
+      }
+    ]
+  }
+}

@@ -112,6 +112,7 @@ function mockPR(n: number, opts: { merged?: boolean; state?: string; title?: str
     html_url: `https://github.com/owner/repo/pull/${n}`,
     diff_url: `https://github.com/owner/repo/pull/${n}.diff`,
     user: { login: "author", avatar_url: "https://avatar.url" },
+    head: { sha: `sha${n}` },
     base: { repo: { full_name: "owner/repo" } },
     additions: 10,
     deletions: 5,

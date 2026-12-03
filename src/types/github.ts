@@ -12,6 +12,9 @@ export interface GitHubPullRequest {
     login: string;
     avatar_url: string;
   };
+  head: {
+    sha: string;
+  };
   base: {
     repo: {
       full_name: string;
@@ -36,6 +39,7 @@ export type GitHubPRFiles = GitHubPRFile[];
 
 export interface ParsedPR {
   number: number;
+  headSha: string;
   title: string;
   author: string;
   description: string;

@@ -2,7 +2,7 @@ import Groq from "groq-sdk";
 import { z } from "zod/v4";
 
 import { errorFromStatus, requireApiKey } from "./errors";
-import type { LLMAdapter } from "./types";
+import type { AdapterOptions, LLMAdapter } from "./types";
 
 export const GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b";
 
@@ -21,8 +21,12 @@ function failedGeneration(error: InstanceType<typeof Groq.APIError>): string | u
 export function createGroqAdapter(
   apiKey: string | undefined,
   model: string = GROQ_DEFAULT_MODEL,
+  { maxRetries }: AdapterOptions = {},
 ): LLMAdapter {
-  const client = new Groq({ apiKey: requireApiKey("groq", "GROQ_API_KEY", apiKey) });
+  const client = new Groq({
+    apiKey: requireApiKey("groq", "GROQ_API_KEY", apiKey),
+    ...(maxRetries === undefined ? {} : { maxRetries }),
+  });
 
   return {
     provider: "groq",
