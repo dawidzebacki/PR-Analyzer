@@ -28,6 +28,36 @@ bun run eval --help
 Free tiers are small. Progress is saved after every call, so if a daily quota runs out, run the same
 command again later. A full run is 40 first runs plus 2 extra runs for each of the 10 subset PRs.
 
+## CI gate
+
+`.github/workflows/eval.yml` runs on pull requests that touch prompts, the model layer, scoring
+code or the harness. It scores the 10-PR subset (5 of them three times, 20 calls) with the default
+provider and compares with `baseline.json`:
+
+| Check | Fails when |
+| --- | --- |
+| Schema validity | any call gives no usable score |
+| In-range share | drops more than 10 points below the baseline |
+| Standard deviation | rises more than 2.5 points above the baseline |
+
+MAE is reported by `bun run eval` but not gated while labels are drafts. In-range share is judged
+only relative to the baseline, which is pinned to a hash of the expected ranges and snapshots: after
+changing either, the gate (and a unit test) asks for a deliberate update.
+
+The tolerances live in `baseline.json`. They are starting values: three runs of the same prompt on
+the subset already differed by 6.7 points of in-range share, and a five-case deviation is noisy.
+
+Rate limits, provider outages and fork pull requests (no secrets) mark the gate **skipped**: the job
+stays green and raises a warning. Authentication errors and other failures turn it red.
+
+```bash
+bun run eval:gate                                   # run the gate locally
+bun run eval:gate --result evals/results/<file>     # judge saved runs, no model calls
+bun run eval --subset                               # after an intended behaviour change ...
+bun run eval:baseline --from evals/results/<file>   # ... accept its result as the new baseline
+bun run eval:baseline --from evals/baseline.json    # after label edits, no model calls
+```
+
 ## Metrics
 
 - **Schema validity:** share of calls with a valid score, on the first try and after one repair retry.
@@ -56,7 +86,8 @@ providers, or Claude may be favoured.
 ## Reviewing labels
 
 ```bash
-bun run eval:review
+bun run eval:review            # every draft case
+bun run eval:review --subset   # only the 10 cases the CI gate uses
 ```
 
 For each draft case it shows the PR title, size, files, a diff excerpt and the current ranges, then

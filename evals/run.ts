@@ -7,10 +7,11 @@ import { ACTIVE_PROMPT, getPrompt } from "@/prompts";
 
 import { caseId, loadDataset, type EvalCase } from "./lib/dataset";
 import { loadFixture } from "./lib/fixtures";
+import { buildJobs, estimateTokens } from "./lib/jobs";
 import { computeMetrics, type RunRecord } from "./lib/metrics";
 import { findPrice } from "./lib/pricing";
 import { formatSummary, type ResultMeta } from "./lib/report";
-import { createPacer, DailyQuotaError, runJob, type Job } from "./lib/runner";
+import { createPacer, DailyQuotaError, runJob } from "./lib/runner";
 
 const USAGE = `bun run eval [options]
   --provider groq|gemini|anthropic   default: LLM_PROVIDER or groq
@@ -113,12 +114,8 @@ async function main(): Promise<number> {
   const stabilityRuns = Number(args["stability-runs"]);
   const pace = createPacer(Number(args.tpm ?? (provider === "groq" ? 8000 : 0)));
 
-  const jobs: Job[] = [];
-  for (let run = 1; run <= stabilityRuns; run++) {
-    for (const c of cases) {
-      if (run === 1 || c.subset) jobs.push({ id: caseId(c), run, pr: fixtures.get(caseId(c))!.pr });
-    }
-  }
+  const prs = new Map([...fixtures].map(([id, fixture]) => [id, fixture.pr]));
+  const jobs = buildJobs(cases, prs, stabilityRuns, (c) => c.subset);
 
   const slug = `${provider}-${adapter.model.replace(/[^\w.-]+/g, "_")}-${prompt.version}`;
   const partial = `${PARTIAL_DIR}/${slug}.jsonl`;
@@ -146,8 +143,7 @@ async function main(): Promise<number> {
       records.push(saved);
       continue;
     }
-    // Roughly 3.5 characters per token for code.
-    await pace(Math.ceil((prompt.system.length + prompt.buildUserPrompt(job.pr).length) / 3.5));
+    await pace(estimateTokens(prompt.system + prompt.buildUserPrompt(job.pr)));
     try {
       const record = await runJob(client, job);
       appendFileSync(partial, `${JSON.stringify(record)}\n`);

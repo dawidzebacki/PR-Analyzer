@@ -11,6 +11,8 @@
     "test": "vitest run --project unit",
     "eval": "bun evals/run.ts",
     "eval:review": "bun evals/review.ts",
+    "eval:gate": "bun evals/gate.ts",
+    "eval:baseline": "bun evals/baseline.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

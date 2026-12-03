@@ -137,7 +137,7 @@ flowchart LR
 | Latency p50 / p95 | How long does one PR take, typically and in the bad case? |
 | Tokens and cost per PR | What would this cost at list price? |
 
-Expected ranges are checked by a person with `bun run eval:review`, and reports keep reviewed and draft labels apart. Snapshots keep inputs identical between runs. The harness paces itself to the provider's token limit, retries rate limits without counting them against the model, and resumes after a daily quota.
+Expected ranges are checked by a person with `bun run eval:review`, and reports keep reviewed and draft labels apart. Pull requests that touch prompts or scoring code must pass a [CI gate](evals/README.md#ci-gate) against a committed baseline. Snapshots keep inputs identical between runs. The harness paces itself to the provider's token limit, retries rate limits without counting them against the model, and resumes after a daily quota.
 
 ### Latest results
 
