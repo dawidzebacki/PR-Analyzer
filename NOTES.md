@@ -32,6 +32,7 @@ Will be distilled into README sections (Design Decisions, AI Usage, What I'd Do 
 - feat/eval-review: The review tool hides model scores to avoid anchoring, and strips control characters from PR text before printing it
 - feat/eval-gate: The gate compares schema validity, in-range share and stability with a committed baseline; rate limits skip it with a warning instead of failing the PR
 - docs/reviewed-labels: All 40 labels reviewed by hand; saved result re-evaluated with `--rescore` (no model calls) and the baseline re-pinned to the new label hash. Impact stays overstated against reviewed labels (25 of 40 above range, none below)
+- feat/score-v2-prompt: score.v2 changes only the Impact section (lower anchors); Impact MAE 13.64 -> 9.49 but 10 PRs now score below range. Run is partial (Groq daily quota hit: 40 first runs, 8 of 20 repeats), stability not measured; v1 stays the production prompt
 - feat/example-report: The example report is real data, not a mock: PR metadata from the committed eval snapshots plus first-run scores and summaries from the committed eval result, assembled by `bun run docs:example-report` (no model or GitHub calls); `/results/example` is served from a bundled JSON by `useResults` and labelled with a banner
 - docs/project-notes: The README screenshot is generated from synthetic sample data (`bun run docs:screenshot`), never from a real repository; the footer now states the MIT license instead of "Built with AI" (AI usage is described in the README)
 
