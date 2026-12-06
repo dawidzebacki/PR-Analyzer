@@ -5,6 +5,7 @@ import type { ParsedPR } from "@/types/github";
 
 import { ACTIVE_PROMPT, getPrompt, PROMPTS } from "./index";
 import { MAX_DESCRIPTION_CHARS, MAX_DIFF_CHARS } from "./score.v1";
+import { IMPACT_V1, IMPACT_V2 } from "./score.v2";
 import type { ScoringPrompt } from "./types";
 
 // Exercises both truncation limits and the file cap. Changing it changes the fingerprints.
@@ -35,6 +36,7 @@ function fingerprint(prompt: ScoringPrompt): string {
 // Add a line when you add a version. Never update an existing one: eval results refer to it.
 const RELEASED: Record<string, string> = {
   "score.v1": "bd5c1f21c679e779571042d3d88299d9750f355a6af6c775a9a2aeae9b5d79ea",
+  "score.v2": "c5e430f65190495a0aa1cd3283e23f912adf1115588f98e104fa7bc67d2376f5",
 };
 
 describe("prompt versions", () => {
@@ -49,6 +51,25 @@ describe("prompt versions", () => {
   it("looks up versions by id", () => {
     expect(getPrompt(ACTIVE_PROMPT.version)).toBe(ACTIVE_PROMPT);
     expect(() => getPrompt("score.v0")).toThrow("score.v1");
+  });
+});
+
+describe("score.v2", () => {
+  const v1 = getPrompt("score.v1");
+  const v2 = getPrompt("score.v2");
+
+  it("differs from score.v1 only in the Impact section", () => {
+    expect(v2.system).not.toBe(v1.system);
+    expect(v2.system.replace(IMPACT_V2, IMPACT_V1)).toBe(v1.system);
+  });
+
+  it("sends the same user and repair prompts as score.v1", () => {
+    expect(v2.buildUserPrompt(pr)).toBe(v1.buildUserPrompt(pr));
+    expect(v2.buildRepairPrompt("bad")).toBe(v1.buildRepairPrompt("bad"));
+  });
+
+  it("is not the production prompt until chosen", () => {
+    expect(ACTIVE_PROMPT.version).toBe("score.v1");
   });
 });
 
