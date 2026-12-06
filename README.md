@@ -182,7 +182,28 @@ Hypothesis: the v1 Impact bands are too generous at the low end ("routine bug fi
 First run of each of the 40 PRs, Groq `openai/gpt-oss-120b`, reviewed labels:
 
 | Metric | v1 | v2 |
-| --- | --- | --- |
+| ### Provider comparison
+
+The same prompt (`score.v1`) and the same reviewed labels, first run of each PR, on the 20 PRs that both providers scored (9 from `vitejs/vite`, 9 from `honojs/hono`, 2 from `colinhacks/zod`). Gemini ran on its free tier, which allows 20 calls a day, so only 20 PRs are covered.
+
+| Metric | Groq `openai/gpt-oss-120b` | Gemini `gemini-3.6-flash` | Claude |
+| --- | --- | --- | --- |
+| Impact: error / inside range | 11.68 / 50.0% | **7.92 / 85.0%** | not measured |
+| AI-Leverage: error / inside range | 7.5 / 85.0% | 7.5 / 90.0% | not measured |
+| Quality: error / inside range | **6.22 / 90.0%** | 11.72 / 45.0% | not measured |
+| Total score: mean absolute error | 6.37 | 6.26 | not measured |
+| All three dimensions inside range | 35.0% | 30.0% | not measured |
+| Schema validity, first try | 100% | 100% | not measured |
+| Latency p50 / p95 | **959 / 1318 ms** | 3929 / 6454 ms | not measured |
+| Tokens per PR, input / output | 2309 / 284 | 2527 / 508 | not measured |
+| Estimated list-price cost per PR | **$0.00096** | $0.0038 | not measured |
+| Std dev over repeated runs | 3.36 / 4.1 / 2.42 (10 PRs, full set) | not measured | not measured |
+
+Gemini scores Impact closer to the reviewed ranges (3 PRs above the range against 10 for Groq on these 20) but overscores Quality (11 of 20 above the range). Groq is about four times faster and four times cheaper at list price. The two errors on Total score cancel out, so on this sample the providers are tied there.
+
+**Limits of this comparison.** 20 PRs from 3 repositories, one run each, one reviewer: differences of a few PRs decide the in-range shares, and the sample leaves out the other four repositories of the dataset, so Groq's figures here differ from its full 40-PR figures above. The expected ranges were drafted by a Claude model and then reviewed by one person who saw the drafts, which may favour Claude when it is added. Costs are list-price estimates; the free tiers cost nothing. One Gemini call took 62 s after repeated rate-limit responses, so its p95 depends on free-tier limits. Claude is not measured because no Anthropic API key was available and it has no free tier. Raw calls: [evals/results/2026-12-06-gemini-score.v1.partial.jsonl](evals/results/2026-12-06-gemini-score.v1.partial.jsonl). TODO(dawid): finish the Gemini run over the next days (`bun run eval --provider gemini` resumes it) and add a Claude run if you want to pay for one.
+
+--- | --- | --- |
 | Impact: mean absolute error (points) | 13.64 | **9.49** |
 | Impact: inside expected range | 37.5% | **65.0%** |
 | Impact: above / below range | 25 / 0 | 4 / 10 |
@@ -235,7 +256,7 @@ Impact is the weakest dimension: on 24 of 40 PRs the first-run score is above th
 
 Distilled from `NOTES.md`:
 
-- **Groq as the default provider** — free tier, fast inference and native JSON mode. All three adapters stay swappable; a measured comparison is still to come.
+- **Groq as the default provider** — free tier, fast inference and native JSON mode. All three adapters stay swappable; a partial measured comparison of Groq and Gemini is in [Provider comparison](#provider-comparison).
 - **Max 5 PRs (was 20)** — lower MAX keeps the prompt under model context, the response quality higher, and cost predictable. Single-PR mode covers deep-dive cases that the old `MAX=20` was trying to serve.
 - **Scope dialog instead of "always merged"** — early versions only scored merged PRs, which under-served repos with active open work or maintainer-style repos. The dialog makes the scope an explicit user choice.
 - **Single PR mode** — added so a developer can validate "is this PR good?" before requesting review, separately from scoring a whole repo.
@@ -301,6 +322,6 @@ Stories use Component Story Format 3 (`satisfies Meta<typeof Component>`) and co
 Scope decisions I made on purpose, and why.
 
 - **Built with Claude Code, in small PRs.** Branch per feature, `[ai]`-tagged commits, self-review through the custom `/review` and `/create-pr` slash commands. The project is a working sample of the AI-assisted workflow it scores other people's PRs against.
-- **Model choice followed concrete constraints.** The LLM changed twice (Claude → Gemini → Groq), each time because of a constraint: free-tier access first, then inference latency. A small adapter interface (`src/lib/llm`) keeps each swap contained, and the default provider is still selectable with `LLM_PROVIDER`. A measured comparison across providers is not done yet.
+- **Model choice followed concrete constraints.** The LLM changed twice (Claude → Gemini → Groq), each time because of a constraint: free-tier access first, then inference latency. A small adapter interface (`src/lib/llm`) keeps each swap contained, and the default provider is still selectable with `LLM_PROVIDER`. A first, partial comparison of Groq and Gemini is in the Evaluation section; Claude is not measured.
 - **5 PRs per analysis, deliberately.** Fewer PRs keep prompts within free-tier token limits, keep the response quality higher and the cost predictable. Single-PR mode covers the deep-dive case that a higher limit would otherwise be chasing.
 - **Design adapted from passport-photo.online.** I took its style (indigo CTA, PT Serif headings, Inter body, light blue tints) and adapted it to a developer-tool look. The biggest deviation is a darker `text-muted` for WCAG AA contrast: accessible contrast matters more to me than visual fidelity.
