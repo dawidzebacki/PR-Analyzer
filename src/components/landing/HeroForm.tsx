@@ -6,6 +6,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod/v4";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { EXAMPLE_RESULT_ID } from "@/constants";
 import { repoUrlSchema } from "@/schemas";
 import { isPRUrl } from "@/lib/url";
 import { useAnalyze, AnalyzeError } from "@/hooks/useAnalyze";
@@ -26,9 +28,10 @@ interface HeroFormProps {
   inputPlaceholder: string;
   inputHint?: string;
   ctaText: string;
+  exampleText?: string;
 }
 
-export function HeroForm({ inputPlaceholder, inputHint, ctaText }: HeroFormProps) {
+export function HeroForm({ inputPlaceholder, inputHint, ctaText, exampleText }: HeroFormProps) {
   const tCommon = useTranslations("common");
   const tErrors = useTranslations("errors");
   const { analyze, isLoading, error } = useAnalyze();
@@ -83,6 +86,16 @@ export function HeroForm({ inputPlaceholder, inputHint, ctaText }: HeroFormProps
       </form>
       {inputHint && (
         <p className="mt-3 text-sm text-text-muted">{inputHint}</p>
+      )}
+      {exampleText && (
+        <p className="mt-3 text-sm">
+          <Link
+            href={`/results/${EXAMPLE_RESULT_ID}`}
+            className="font-medium text-primary underline underline-offset-4 hover:text-primary-hover"
+          >
+            {exampleText}
+          </Link>
+        </p>
       )}
       {error instanceof AnalyzeError && (
         <p className="mt-3 text-sm text-error">

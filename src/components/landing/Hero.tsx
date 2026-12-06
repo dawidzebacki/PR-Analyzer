@@ -25,6 +25,7 @@ export function Hero() {
               inputPlaceholder={t("inputPlaceholder")}
               inputHint={t("inputHint")}
               ctaText={t("cta")}
+              exampleText={t("seeExample")}
             />
 
             <p className="mt-4 text-sm leading-5 text-text-muted animate-fade-in-up [animation-delay:0.3s]">
