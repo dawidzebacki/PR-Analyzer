@@ -86,7 +86,7 @@ total = impact * 0.35 + aiLeverage * 0.25 + quality * 0.40
 - AI-Leverage (0.25) — bonus for skillful AI usage, but not dominant
 
 ## Limits and Edge Cases
-- Max 20 merged PRs per analysis (most recent)
+- Max 5 PRs per analysis (`MAX_PRS_TO_ANALYZE` in `src/constants`); single-PR mode covers deep dives
 - GitHub API: 60 req/h without token, 5000 with token
 - Cache: in-memory Map, TTL 1 hour
 - Analysis timeout: max 280s (function limit 300s) — free-tier token limits force waits between PRs

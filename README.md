@@ -1,6 +1,13 @@
 # PR Analyzer
 
+[![CI](https://github.com/dawidzebacki/dawidzebacki-PR-Analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/dawidzebacki/dawidzebacki-PR-Analyzer/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Score any public GitHub repository's pull requests on three dimensions — **Impact**, **AI-Leverage**, and **Quality** — using LLM-based analysis. Paste a repo URL, get a dashboard with per-PR scores, dimension breakdowns, top contributors, and concrete recommendations.
+
+![PR Analyzer dashboard](docs/dashboard.png)
+
+*Dashboard rendered from synthetic sample data (`example/sample-repo`), not a real repository. Regenerate with `bun run docs:screenshot` while `bun run dev` is running.*
 
 ## Live Demo
 
@@ -11,8 +18,8 @@ Score any public GitHub repository's pull requests on three dimensions — **Imp
 ## Quick Start
 
 ```bash
-git clone https://github.com/dawidzebacki/PR-Analyzer.git
-cd PR-Analyzer
+git clone https://github.com/dawidzebacki/dawidzebacki-PR-Analyzer.git
+cd dawidzebacki-PR-Analyzer
 cp .env.example .env.local   # add GITHUB_TOKEN and GROQ_API_KEY
 bun install
 bun run dev
@@ -42,7 +49,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 **Why these choices:** Next.js 16 + App Server Components keeps the initial bundle small and lets API routes live in the same project — ideal for a GitHub-API-fronting tool. Tailwind v4's `@theme` directive removes the `tailwind.config.ts` boilerplate and keeps design tokens colocated with global CSS. Bun replaced npm/pnpm purely for install/dev-server speed.
 
-**LLM journey:** Started on Anthropic Claude Sonnet (best-in-class reasoning, but required paid credits up-front for a take-home demo). Switched to **Gemini 2.0 Flash** for its free tier (PR#19), then to **Groq** (`feat/single-pr-analysis`) for fast inference, a free tier and native JSON mode. The first Groq model, Llama 3.3 70B, was later retired from that tier and replaced by `openai/gpt-oss-120b`.
+**LLM journey:** Started on Anthropic Claude Sonnet (best-in-class reasoning, but required paid credits up-front, which does not suit a free public demo). Switched to **Gemini 2.0 Flash** for its free tier (PR#19), then to **Groq** (`feat/single-pr-analysis`) for fast inference, a free tier and native JSON mode. The first Groq model, Llama 3.3 70B, was later retired from that tier and replaced by `openai/gpt-oss-120b`.
 
 ---
 
@@ -240,9 +247,11 @@ Stories use Component Story Format 3 (`satisfies Meta<typeof Component>`) and co
 
 ---
 
-## Comments on the Task
+## Project Notes
 
-- Built end-to-end with Claude Code (VS Code extension + CLI) over a series of small, focused PRs — branch-per-feature, [ai]-tagged commits, self-review via custom `/review` and `/create-pr` slash commands. The project is, in itself, a working sample of the AI-assisted workflow it scores other people's PRs against.
-- The LLM choice changed twice during development (Claude → Gemini → Groq). Each swap was driven by a concrete constraint (free-tier access, then inference latency). Keeping the scoring layer behind a small `lib/scoring.ts` interface made each swap a single-file change.
-- Took the design system from passport-photo.online as the brief specified and adapted to fit a developer-tool aesthetic. The biggest deviation: darker `text-muted` for WCAG AA compliance — visual fidelity matters less than accessible contrast.
-- Scope and PR-count limits (5 PRs max) are deliberate — both for cost and for response quality. Single-PR mode covers the deep-dive case that a higher limit would otherwise be chasing.
+Scope decisions I made on purpose, and why.
+
+- **Built with Claude Code, in small PRs.** Branch per feature, `[ai]`-tagged commits, self-review through the custom `/review` and `/create-pr` slash commands. The project is a working sample of the AI-assisted workflow it scores other people's PRs against.
+- **Model choice followed concrete constraints.** The LLM changed twice (Claude → Gemini → Groq), each time because of a constraint: free-tier access first, then inference latency. A small adapter interface (`src/lib/llm`) keeps each swap contained, and the default provider is still selectable with `LLM_PROVIDER`. A measured comparison across providers is not done yet.
+- **5 PRs per analysis, deliberately.** Fewer PRs keep prompts within free-tier token limits, keep the response quality higher and the cost predictable. Single-PR mode covers the deep-dive case that a higher limit would otherwise be chasing.
+- **Design adapted from passport-photo.online.** I took its style (indigo CTA, PT Serif headings, Inter body, light blue tints) and adapted it to a developer-tool look. The biggest deviation is a darker `text-muted` for WCAG AA contrast: accessible contrast matters more to me than visual fidelity.
