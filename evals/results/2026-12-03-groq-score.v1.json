@@ -7,7 +7,7 @@
     "subsetOnly": false,
     "stabilityRuns": 3,
     "datasetCases": 40,
-    "datasetSha": "5df765ef5820",
+    "datasetSha": "509c7a0d0e7f",
     "unreviewedLabels": 0,
     "estimatedCostPerPRUsd": 0.00108,
     "priceSource": "https://console.groq.com/docs/model/openai/gpt-oss-120b (checked 2026-12-03)"
@@ -19,30 +19,30 @@
     "schemaValidity": 1,
     "mae": {
       "impact": 13.64,
-      "aiLeverage": 9.41,
+      "aiLeverage": 9.31,
       "quality": 5.61,
-      "total": 6.81
+      "total": 7.13
     },
     "inRange": {
       "impact": 0.375,
-      "aiLeverage": 0.75,
+      "aiLeverage": 0.775,
       "quality": 0.9,
-      "overall": 0.675
+      "overall": 0.683
     },
     "labels": {
       "reviewed": {
         "cases": 40,
         "mae": {
           "impact": 13.64,
-          "aiLeverage": 9.41,
+          "aiLeverage": 9.31,
           "quality": 5.61,
-          "total": 6.81
+          "total": 7.13
         },
         "inRange": {
           "impact": 0.375,
-          "aiLeverage": 0.75,
+          "aiLeverage": 0.775,
           "quality": 0.9,
-          "overall": 0.675
+          "overall": 0.683
         }
       },
       "draft": {

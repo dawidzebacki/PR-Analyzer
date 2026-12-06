@@ -10,11 +10,11 @@
     "inRangeDrop": 0.1,
     "stdDevRise": 2.5
   },
-  "casesSha": "b0c8d1fb8ac8",
+  "casesSha": "e96b4ed22377",
   "scores": {
     "calls": 20,
     "schemaValidity": 1,
-    "inRange": 0.733,
+    "inRange": 0.7,
     "stdDev": 3.45
   },
   "runs": [

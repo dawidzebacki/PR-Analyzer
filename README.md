@@ -154,24 +154,24 @@ Groq `openai/gpt-oss-120b`, prompt `score.v1`, 40 PRs, 60 calls, scored 2026-12-
 
 | Labels | Metric | Impact | AI-Leverage | Quality |
 | --- | --- | --- | --- | --- |
-| Reviewed | Mean absolute error (points) | 13.64 | 9.41 | 5.61 |
-| Reviewed | Inside expected range | 37.5% | 75.0% | 90.0% |
+| Reviewed | Mean absolute error (points) | 13.64 | 9.31 | 5.61 |
+| Reviewed | Inside expected range | 37.5% | 77.5% | 90.0% |
 | Draft (before review) | Mean absolute error (points) | 13.91 | 8.21 | 5.59 |
 | Draft (before review) | Inside expected range | 40.0% | 87.5% | 90.0% |
 
-Total score MAE: 6.81 against reviewed labels, 8.4 against the drafts. Standard deviation over 3 runs on 10 PRs does not depend on labels: 3.36 / 4.1 / 2.42 points, 2.15 for the total.
+Total score MAE: 7.13 against reviewed labels, 8.4 against the drafts. Standard deviation over 3 runs on 10 PRs does not depend on labels: 3.36 / 4.1 / 2.42 points, 2.15 for the total.
 
 | Metric | Value |
 | --- | --- |
 | Schema validity, first try / after repair | 100.0% / 100.0% |
-| In range, all dimensions (reviewed labels) | 67.5% |
+| In range, all dimensions (reviewed labels) | 68.3% |
 | Latency p50 / p95 | 1137 ms / 2046 ms |
 | Tokens per PR, input / output | 2630 / 299 |
 | Estimated list-price cost per PR | $0.00108 |
 
 **Impact is overstated, and review did not change that.** On 25 of 40 PRs the first-run Impact score is above the reviewed range and on none below it (24 of 40 against the drafts). Only 6 of the 40 Impact ranges were edited during review, so the model being generous is the likelier reading than the drafts being strict.
 
-**What review changed.** 25 of 40 cases were edited, 15 were accepted as drafted. The edits were mostly to AI-Leverage (23 cases), which lowered its in-range share from 87.5% to 75.0%; Impact changed in 6 cases and Quality in 3. The 80-100 AI-Leverage labels rest on explicit disclosure in the text the scorer sees (for example "generated with Claude Code", an AI-maintainer bot or Copilot as the author), so the model scoring those PRs lower is a miss on visible evidence. TODO(dawid): six PRs have AI-Leverage 20-50 although the description does not mention AI (vite#24302, #24303, #24304; hono#5629, #5686, #5693); confirm those ranges or lower them.
+**What review changed.** 22 of 40 cases were edited, 18 were accepted as drafted. The edits were mostly to AI-Leverage (17 cases), which lowered its in-range share from 87.5% to 77.5%; Impact changed in 6 cases and Quality in 3. The 80-100 AI-Leverage labels rest on explicit disclosure in the text the scorer sees (for example "generated with Claude Code", an AI-maintainer bot or Copilot as the author), so the model scoring those PRs lower is a miss on visible evidence. PRs whose description does not mention AI keep a low AI-Leverage range.
 
 **Limits.** One reviewer (the author), 40 cases, one sitting. The reviewer saw the draft ranges, which were written by a Claude model, so anchoring toward them is possible; model scores were hidden. The cases come from a few well-maintained TypeScript and JavaScript repositories. Details, labelling rules and dataset limits: [evals/README.md](evals/README.md).
 
