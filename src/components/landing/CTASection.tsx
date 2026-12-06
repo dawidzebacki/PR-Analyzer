@@ -9,6 +9,7 @@ import { motion } from "framer-motion";
 import { repoUrlSchema } from "@/schemas";
 import { isPRUrl } from "@/lib/url";
 import { useAnalyze, AnalyzeError } from "@/hooks/useAnalyze";
+import { AnalysisWaitHint } from "./AnalysisWaitHint";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import {
@@ -109,6 +110,7 @@ export function CTASection() {
                 {isLoading ? tCommon("loading") : t("button")}
               </Button>
             </form>
+            {isLoading && <AnalysisWaitHint className="text-white/70" />}
             {error instanceof AnalyzeError && (
               <p className="mt-3 text-sm text-error">
                 {tErrors(error.code as Parameters<typeof tErrors>[0])}

@@ -3,6 +3,7 @@
     "appName": "PR Analyzer",
     "cta": "Analizuj repozytorium",
     "loading": "Analizowanie...",
+    "loadingHint": "Oceniam do 5 PR-ów po kolei. Przy darmowych limitach może to potrwać około dwóch minut, więc zostaw tę kartę otwartą.",
     "learnMore": "Dowiedz się więcej",
     "free": "Darmowe",
     "noLoginRequired": "Bez logowania",

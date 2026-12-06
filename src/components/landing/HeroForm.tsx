@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod/v4";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { AnalysisWaitHint } from "./AnalysisWaitHint";
 import { EXAMPLE_RESULT_ID } from "@/constants";
 import { repoUrlSchema } from "@/schemas";
 import { isPRUrl } from "@/lib/url";
@@ -84,8 +85,10 @@ export function HeroForm({ inputPlaceholder, inputHint, ctaText, exampleText }: 
           {isLoading ? tCommon("loading") : ctaText}
         </Button>
       </form>
-      {inputHint && (
-        <p className="mt-3 text-sm text-text-muted">{inputHint}</p>
+      {isLoading ? (
+        <AnalysisWaitHint />
+      ) : (
+        inputHint && <p className="mt-3 text-sm text-text-muted">{inputHint}</p>
       )}
       {exampleText && (
         <p className="mt-3 text-sm">

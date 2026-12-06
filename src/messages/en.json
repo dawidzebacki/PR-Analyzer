@@ -3,6 +3,7 @@
     "appName": "PR Analyzer",
     "cta": "Analyze Repository",
     "loading": "Analyzing...",
+    "loadingHint": "Scoring up to 5 PRs one by one. On free-tier limits this can take about two minutes, so please keep this tab open.",
     "learnMore": "Learn more",
     "free": "Free",
     "noLoginRequired": "No login required",
