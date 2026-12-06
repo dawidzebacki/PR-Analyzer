@@ -117,7 +117,7 @@ flowchart LR
 
 ### Prompt versioning
 
-A released prompt is frozen: a test hashes everything the model receives and fails if it changes. Improving the prompt means adding `score.v2.ts`, so a stored version id always means the same input and eval runs can be compared.
+A released prompt is frozen: a test hashes everything the model receives and fails if it changes. Improving the prompt means adding a new file (`score.v2.ts` exists, see [Prompt iteration](#prompt-iteration-scorev1-vs-scorev2)), so a stored version id always means the same input and eval runs can be compared. Production still uses `score.v1`.
 
 ---
 
@@ -174,6 +174,30 @@ Total score MAE: 7.13 against reviewed labels, 8.4 against the drafts. Standard 
 **What review changed.** 22 of 40 cases were edited, 18 were accepted as drafted. The edits were mostly to AI-Leverage (17 cases), which lowered its in-range share from 87.5% to 77.5%; Impact changed in 6 cases and Quality in 3. The 80-100 AI-Leverage labels rest on explicit disclosure in the text the scorer sees (for example "generated with Claude Code", an AI-maintainer bot or Copilot as the author), so the model scoring those PRs lower is a miss on visible evidence. PRs whose description does not mention AI keep a low AI-Leverage range.
 
 **Limits.** One reviewer (the author), 40 cases, one sitting. The reviewer saw the draft ranges, which were written by a Claude model, so anchoring toward them is possible; model scores were hidden. The cases come from a few well-maintained TypeScript and JavaScript repositories. Details, labelling rules and dataset limits: [evals/README.md](evals/README.md).
+
+### Prompt iteration: score.v1 vs score.v2
+
+Hypothesis: the v1 Impact bands are too generous at the low end ("routine bug fix" sits at 40-59), which explains why Impact is above the reviewed range on 25 of 40 PRs. `score.v2` changes only the Impact section of the system prompt (lower anchors, one sentence saying most PRs are routine); a test checks that everything else is identical to v1.
+
+First run of each of the 40 PRs, Groq `openai/gpt-oss-120b`, reviewed labels:
+
+| Metric | v1 | v2 |
+| --- | --- | --- |
+| Impact: mean absolute error (points) | 13.64 | **9.49** |
+| Impact: inside expected range | 37.5% | **65.0%** |
+| Impact: above / below range | 25 / 0 | 4 / 10 |
+| AI-Leverage: error / inside range | 9.31 / 77.5% | 8.39 / 72.5% |
+| Quality: error / inside range | 5.61 / 90.0% | 5.89 / 82.5% |
+| Total score: mean absolute error | 7.13 | **4.02** |
+| All three dimensions inside range | 25.0% | 37.5% |
+| Latency p50 / p95 | 1138 / 2041 ms | 1056 / 1559 ms |
+| Tokens per PR, input / output | 2630 / 299 | 2564 / 315 |
+| Estimated list-price cost per PR | $0.00108 | $0.00107 |
+| Std dev over 3 runs | 3.36 / 4.1 / 2.42 | not measured |
+
+v2 removes the Impact overshoot but overcorrects: 10 PRs now score below the range, and PRs with a high expected Impact (about 74) score 64 on average against 80 in v1. AI-Leverage and Quality in-range shares dropped slightly although their prompt text did not change, which may be noise or leakage of the "most PRs are routine" sentence; one run cannot tell them apart.
+
+**Limits of this comparison.** The v2 run is incomplete: the provider's daily quota ended it with all 40 first runs saved but only 8 of the 20 repeat calls, so stability was not measured (raw calls: [evals/results/2026-12-06-groq-score.v2.partial.jsonl](evals/results/2026-12-06-groq-score.v2.partial.jsonl)). The v2 anchors were chosen after looking at v1 errors on the same 40 PRs, so there is no held-out test set and the gain is probably overstated. One run per PR, one reviewer, and earlier repeats of the same prompt moved the in-range share by several points. v2 is not the production prompt. TODO(dawid): decide whether to adopt v2, soften its upper bands as `score.v3`, or first get a blind second review of the Impact labels.
 
 --- | --- | --- | --- | --- |
 | Mean absolute error (points) | 13.91 | 8.21 | 5.59 | 8.4 |
