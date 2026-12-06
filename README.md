@@ -5,13 +5,26 @@
 
 Score any public GitHub repository's pull requests on three dimensions — **Impact**, **AI-Leverage**, and **Quality** — using LLM-based analysis. Paste a repo URL, get a dashboard with per-PR scores, dimension breakdowns, top contributors, and concrete recommendations.
 
-![PR Analyzer dashboard](docs/dashboard.png)
+![Walkthrough: landing page, example report, live analysis and results](docs/demo.gif)
 
-*Dashboard rendered from synthetic sample data (`example/sample-repo`), not a real repository. Regenerate with `bun run docs:screenshot` while `bun run dev` is running.*
+*Recorded on the production deployment on 2026-12-06. A live analysis of 5 PRs took about two minutes in that run (free-tier limits); the wait is cut from the GIF.*
+
+## Highlights
+
+- **Evaluated, not just prompted.** A harness scores 40 real public PRs against hand-reviewed expected ranges and reports error, in-range share, stability, latency and cost ([Evaluation](#evaluation)).
+- **Prompts are versioned and frozen.** A test hashes everything the model receives; a change means a new file, so results always refer to one exact prompt ([Prompt versioning](#prompt-versioning)).
+- **Changes to scoring are gated in CI.** Pull requests that touch prompts or scoring code are compared with a committed baseline.
+- **Measured iteration, with the limits stated.** `score.v2` cut Impact error from 13.64 to 9.49 points on the reviewed labels and overcorrected; the comparison and its caveats are in [Prompt iteration](#prompt-iteration-scorev1-vs-scorev2).
+- **Provider-agnostic.** Groq and Gemini were compared on the same prompt; a Claude adapter exists but is not measured ([Provider comparison](#provider-comparison)).
+- **Try it without a key:** the saved [example report](https://dawidzebacki-pr-analyzer.vercel.app/en/results/example) needs no API key and makes no GitHub or LLM calls.
+
+![Saved example report](docs/example-report.png)
+
+*The saved example report (5 merged PRs from `honojs/hono`, real eval data). Regenerate with `bun run docs:screenshot` while `bun run dev` is running.*
 
 ## Live Demo
 
-[demo link](https://dawidzebacki-pr-analyzer.vercel.app/en) · [See an example report](https://dawidzebacki-pr-analyzer.vercel.app/en/results/example): a saved report of 5 merged PRs from `honojs/hono`, scored with the eval run of 2026-12-03. It works without an API key and does not call GitHub. Locally: `/en/results/example`.
+[Live app](https://dawidzebacki-pr-analyzer.vercel.app/en) · [See an example report](https://dawidzebacki-pr-analyzer.vercel.app/en/results/example): a saved report of 5 merged PRs from `honojs/hono`, scored with the eval run of 2026-12-03. It works without an API key and does not call GitHub. Locally: `/en/results/example`.
 
 ---
 
@@ -39,13 +52,13 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Tech Stack
 
-**Framework / runtime:** Next.js 16 (App Router, Turbopack) · React 19 · TypeScript (strict) · Bun
-**UI:** Tailwind CSS 4 (CSS-based `@theme` config) · Framer Motion · Lucide icons · Recharts
-**Data / forms:** TanStack Query v5 · React Hook Form · Zod v4
-**i18n:** next-intl (prefix routing, EN + PL)
-**LLM:** Groq (`openai/gpt-oss-120b`, JSON mode) by default; Gemini and Claude adapters behind the same interface
-**Tooling:** Storybook 10 (`@storybook/nextjs-vite`) · Vitest · Playwright · ESLint 9
-**Deploy:** Vercel
+- **Framework / runtime:** Next.js 16 (App Router, Turbopack) · React 19 · TypeScript (strict) · Bun
+- **UI:** Tailwind CSS 4 (CSS-based `@theme` config) · Framer Motion · Lucide icons · Recharts
+- **Data / forms:** TanStack Query v5 · React Hook Form · Zod v4
+- **i18n:** next-intl (prefix routing, EN + PL)
+- **LLM:** Groq (`openai/gpt-oss-120b`, JSON mode) by default; Gemini and Claude adapters behind the same interface
+- **Tooling:** Storybook 10 (`@storybook/nextjs-vite`) · Vitest · Playwright · ESLint 9
+- **Deploy:** Vercel
 
 **Why these choices:** Next.js 16 + App Server Components keeps the initial bundle small and lets API routes live in the same project — ideal for a GitHub-API-fronting tool. Tailwind v4's `@theme` directive removes the `tailwind.config.ts` boilerplate and keeps design tokens colocated with global CSS. Bun replaced npm/pnpm purely for install/dev-server speed.
 
@@ -182,7 +195,24 @@ Hypothesis: the v1 Impact bands are too generous at the low end ("routine bug fi
 First run of each of the 40 PRs, Groq `openai/gpt-oss-120b`, reviewed labels:
 
 | Metric | v1 | v2 |
-| ### Provider comparison
+| --- | --- | --- |
+| Impact: mean absolute error (points) | 13.64 | **9.49** |
+| Impact: inside expected range | 37.5% | **65.0%** |
+| Impact: above / below range | 25 / 0 | 4 / 10 |
+| AI-Leverage: error / inside range | 9.31 / 77.5% | 8.39 / 72.5% |
+| Quality: error / inside range | 5.61 / 90.0% | 5.89 / 82.5% |
+| Total score: mean absolute error | 7.13 | **4.02** |
+| All three dimensions inside range | 25.0% | 37.5% |
+| Latency p50 / p95 | 1138 / 2041 ms | 1056 / 1559 ms |
+| Tokens per PR, input / output | 2630 / 299 | 2564 / 315 |
+| Estimated list-price cost per PR | $0.00108 | $0.00107 |
+| Std dev over 3 runs | 3.36 / 4.1 / 2.42 | not measured |
+
+v2 removes the Impact overshoot but overcorrects: 10 PRs now score below the range, and PRs with a high expected Impact (about 74) score 64 on average against 80 in v1. AI-Leverage and Quality in-range shares dropped slightly although their prompt text did not change, which may be noise or leakage of the "most PRs are routine" sentence; one run cannot tell them apart.
+
+**Limits of this comparison.** The v2 run is incomplete: the provider's daily quota ended it with all 40 first runs saved but only 8 of the 20 repeat calls, so stability was not measured (raw calls: [evals/results/2026-12-06-groq-score.v2.partial.jsonl](evals/results/2026-12-06-groq-score.v2.partial.jsonl)). The v2 anchors were chosen after looking at v1 errors on the same 40 PRs, so there is no held-out test set and the gain is probably overstated. One run per PR, one reviewer, and earlier repeats of the same prompt moved the in-range share by several points. v2 is not the production prompt. Open question: adopt v2, soften its upper bands as `score.v3`, or first get a blind second review of the Impact labels.
+
+### Provider comparison
 
 The same prompt (`score.v1`) and the same reviewed labels, first run of each PR, on the 20 PRs that both providers scored (9 from `vitejs/vite`, 9 from `honojs/hono`, 2 from `colinhacks/zod`). Gemini ran on its free tier, which allows 20 calls a day, so only 20 PRs are covered.
 
@@ -201,41 +231,7 @@ The same prompt (`score.v1`) and the same reviewed labels, first run of each PR,
 
 Gemini scores Impact closer to the reviewed ranges (3 PRs above the range against 10 for Groq on these 20) but overscores Quality (11 of 20 above the range). Groq is about four times faster and four times cheaper at list price. The two errors on Total score cancel out, so on this sample the providers are tied there.
 
-**Limits of this comparison.** 20 PRs from 3 repositories, one run each, one reviewer: differences of a few PRs decide the in-range shares, and the sample leaves out the other four repositories of the dataset, so Groq's figures here differ from its full 40-PR figures above. The expected ranges were drafted by a Claude model and then reviewed by one person who saw the drafts, which may favour Claude when it is added. Costs are list-price estimates; the free tiers cost nothing. One Gemini call took 62 s after repeated rate-limit responses, so its p95 depends on free-tier limits. Claude is not measured because no Anthropic API key was available and it has no free tier. Raw calls: [evals/results/2026-12-06-gemini-score.v1.partial.jsonl](evals/results/2026-12-06-gemini-score.v1.partial.jsonl). TODO(dawid): finish the Gemini run over the next days (`bun run eval --provider gemini` resumes it) and add a Claude run if you want to pay for one.
-
---- | --- | --- |
-| Impact: mean absolute error (points) | 13.64 | **9.49** |
-| Impact: inside expected range | 37.5% | **65.0%** |
-| Impact: above / below range | 25 / 0 | 4 / 10 |
-| AI-Leverage: error / inside range | 9.31 / 77.5% | 8.39 / 72.5% |
-| Quality: error / inside range | 5.61 / 90.0% | 5.89 / 82.5% |
-| Total score: mean absolute error | 7.13 | **4.02** |
-| All three dimensions inside range | 25.0% | 37.5% |
-| Latency p50 / p95 | 1138 / 2041 ms | 1056 / 1559 ms |
-| Tokens per PR, input / output | 2630 / 299 | 2564 / 315 |
-| Estimated list-price cost per PR | $0.00108 | $0.00107 |
-| Std dev over 3 runs | 3.36 / 4.1 / 2.42 | not measured |
-
-v2 removes the Impact overshoot but overcorrects: 10 PRs now score below the range, and PRs with a high expected Impact (about 74) score 64 on average against 80 in v1. AI-Leverage and Quality in-range shares dropped slightly although their prompt text did not change, which may be noise or leakage of the "most PRs are routine" sentence; one run cannot tell them apart.
-
-**Limits of this comparison.** The v2 run is incomplete: the provider's daily quota ended it with all 40 first runs saved but only 8 of the 20 repeat calls, so stability was not measured (raw calls: [evals/results/2026-12-06-groq-score.v2.partial.jsonl](evals/results/2026-12-06-groq-score.v2.partial.jsonl)). The v2 anchors were chosen after looking at v1 errors on the same 40 PRs, so there is no held-out test set and the gain is probably overstated. One run per PR, one reviewer, and earlier repeats of the same prompt moved the in-range share by several points. v2 is not the production prompt. TODO(dawid): decide whether to adopt v2, soften its upper bands as `score.v3`, or first get a blind second review of the Impact labels.
-
---- | --- | --- | --- | --- |
-| Mean absolute error (points) | 13.91 | 8.21 | 5.59 | 8.4 |
-| Inside expected range | 40.0% | 87.5% | 90.0% | n/a |
-| Std dev over 3 runs, 10 PRs (points) | 3.36 | 4.1 | 2.42 | 2.15 |
-
-| Metric | Value |
-| --- | --- |
-| Schema validity, first try / after repair | 100.0% / 100.0% |
-| In range, all dimensions | 72.5% |
-| Latency p50 / p95 | 1137 ms / 2046 ms |
-| Tokens per PR, input / output | 2630 / 299 |
-| Estimated list-price cost per PR | $0.00108 |
-
-Impact is the weakest dimension: on 24 of 40 PRs the first-run score is above the draft range and on none below it. Until the labels are reviewed, it is open whether the model is generous or the drafts are strict.
-
-**The expected ranges are unreviewed drafts** (40 of 40 cases), so error and in-range figures measure agreement with those drafts, not accuracy against human judgement. Details, labelling rules and dataset limits: [evals/README.md](evals/README.md).
+**Limits of this comparison.** 20 PRs from 3 repositories, one run each, one reviewer: differences of a few PRs decide the in-range shares, and the sample leaves out the other four repositories of the dataset, so Groq's figures here differ from its full 40-PR figures above. The expected ranges were drafted by a Claude model and then reviewed by one person who saw the drafts, which may favour Claude when it is added. Costs are list-price estimates; the free tiers cost nothing. One Gemini call took 62 s after repeated rate-limit responses, so its p95 depends on free-tier limits. Claude is not measured because no Anthropic API key was available and it has no free tier. Raw calls: [evals/results/2026-12-06-gemini-score.v1.partial.jsonl](evals/results/2026-12-06-gemini-score.v1.partial.jsonl). Open: the Gemini run is unfinished and resumes with `bun run eval --provider gemini` (20 calls a day); a Claude run needs an API key and a budget.
 
 ---
 
