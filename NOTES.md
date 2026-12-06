@@ -31,6 +31,7 @@ Will be distilled into README sections (Design Decisions, AI Usage, What I'd Do 
 - feat/evals: The harness disables SDK retries and paces itself, so latency excludes rate-limit waiting
 - feat/eval-review: The review tool hides model scores to avoid anchoring, and strips control characters from PR text before printing it
 - feat/eval-gate: The gate compares schema validity, in-range share and stability with a committed baseline; rate limits skip it with a warning instead of failing the PR
+- docs/project-notes: The README screenshot is generated from synthetic sample data (`bun run docs:screenshot`), never from a real repository; the footer now states the MIT license instead of "Built with AI" (AI usage is described in the README)
 
 ## Issues & Fixes
 
@@ -40,6 +41,8 @@ Will be distilled into README sections (Design Decisions, AI Usage, What I'd Do 
 - fix/baseline: GitHub's PR list endpoint omits additions/deletions/changed_files — repo mode now loads each PR individually
 - fix/baseline: `next build` failed without GROQ_API_KEY because the SDK client was created at import time — now created on first use
 - fix/baseline: With gpt-oss-120b, scoring 5 PRs in one request can exceed Groq's 8K tokens/min limit (HTTP 413) — to be fixed by per-PR scoring
+- docs/project-notes: Playwright hangs when launched under Bun on Windows — the screenshot script runs under Node via `tsx`
+- docs/project-notes: `RepoHeader` formatted the date with the environment locale, so `/en` showed a Polish date — now uses the active next-intl locale
 
 ## AI Observations
 

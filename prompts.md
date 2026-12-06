@@ -98,7 +98,7 @@ IMPORTANT:
 
 ## 4. Design system extraction — adapting passport-photo.online
 
-**Context:** The brief said "use passport-photo.online style". Rather than vibing it, I wanted the actual design tokens (colors, type scale, spacing, border radii) extracted into Tailwind v4 `@theme` variables so the rest of the build could just consume them.
+**Context:** The design direction was "use passport-photo.online style". Rather than vibing it, I wanted the actual design tokens (colors, type scale, spacing, border radii) extracted into Tailwind v4 `@theme` variables so the rest of the build could just consume them.
 
 **Prompt:**
 

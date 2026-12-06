@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { ExternalLink, GitPullRequest, Calendar } from "lucide-react";
 import { sectionVariants } from "@/lib/animations";
@@ -19,8 +19,9 @@ export function RepoHeader({
   prCount,
 }: RepoHeaderProps) {
   const t = useTranslations("dashboard");
+  const locale = useLocale();
 
-  const formattedDate = new Date(analyzedAt).toLocaleDateString(undefined, {
+  const formattedDate = new Date(analyzedAt).toLocaleDateString(locale, {
     year: "numeric",
     month: "long",
     day: "numeric",
