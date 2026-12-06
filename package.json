@@ -13,6 +13,7 @@
     "eval:review": "bun evals/review.ts",
     "eval:gate": "bun evals/gate.ts",
     "eval:baseline": "bun evals/baseline.ts",
+    "docs:screenshot": "tsx scripts/screenshot-dashboard.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
@@ -40,6 +41,7 @@
     "eslint-config-next": "16.2.3",
     "tailwindcss": "^4",
     "typescript": "^5",
+    "tsx": "^4.23.15",
     "storybook": "^10.3.5",
     "@storybook/nextjs-vite": "^10.3.5",
     "@chromatic-com/storybook": "^5.1.1",
