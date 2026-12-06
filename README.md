@@ -1,6 +1,6 @@
 # PR Analyzer
 
-[![CI](https://github.com/dawidzebacki/dawidzebacki-PR-Analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/dawidzebacki/dawidzebacki-PR-Analyzer/actions/workflows/ci.yml)
+[![CI](https://github.com/dawidzebacki/PR-Analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/dawidzebacki/PR-Analyzer/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Score any public GitHub repository's pull requests on three dimensions — **Impact**, **AI-Leverage**, and **Quality** — using LLM-based analysis. Paste a repo URL, get a dashboard with per-PR scores, dimension breakdowns, top contributors, and concrete recommendations.
@@ -18,8 +18,8 @@ Score any public GitHub repository's pull requests on three dimensions — **Imp
 ## Quick Start
 
 ```bash
-git clone https://github.com/dawidzebacki/dawidzebacki-PR-Analyzer.git
-cd dawidzebacki-PR-Analyzer
+git clone https://github.com/dawidzebacki/PR-Analyzer.git
+cd PR-Analyzer
 cp .env.example .env.local   # add GITHUB_TOKEN and GROQ_API_KEY
 bun install
 bun run dev
