@@ -2,8 +2,9 @@
 
 Measures how the PR scorer behaves on 40 real public pull requests.
 
-> **The labels are drafts.** Every case has `needs_human_review: true`. Until a person has checked
-> them, error and in-range figures describe agreement with a draft, not accuracy.
+> **Labels:** all 40 cases were reviewed by one person (the dataset author) on 2026-12-06. The draft
+> ranges were written by a Claude model and the reviewer saw them, so anchoring is possible. New cases start as
+> drafts (`needs_human_review: true`) and are reported separately until reviewed.
 
 ## Files
 
@@ -40,7 +41,7 @@ provider and compares with `baseline.json`:
 | In-range share | drops more than 10 points below the baseline |
 | Standard deviation | rises more than 2.5 points above the baseline |
 
-MAE is reported by `bun run eval` but not gated while labels are drafts. In-range share is judged
+MAE is reported by `bun run eval` but not gated. In-range share is judged
 only relative to the baseline, which is pinned to a hash of the expected ranges and snapshots: after
 changing either, the gate (and a unit test) asks for a deliberate update.
 
@@ -80,8 +81,8 @@ messages and review threads are not sent to the model.
   side task: low to middle. A ticked "AI policy" checkbox alone is not evidence.
 - Ranges are usually about 20 points wide.
 
-**Bias to watch:** the draft labels were written by a Claude model. Review them before comparing
-providers, or Claude may be favoured.
+**Bias to watch:** the draft labels were written by a Claude model and then reviewed by one person who
+saw them. Claude may be favoured when providers are compared; keep this in mind.
 
 ## Reviewing labels
 
