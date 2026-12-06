@@ -1,0 +1,382 @@
+{
+  "meta": {
+    "date": "2026-12-03",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "promptVersion": "score.v1",
+    "source": "evals/results/2026-12-03-groq-score.v1.json"
+  },
+  "tolerances": {
+    "inRangeDrop": 0.1,
+    "stdDevRise": 2.5
+  },
+  "casesSha": "b6f700a27ca0",
+  "scores": {
+    "calls": 20,
+    "schemaValidity": 1,
+    "inRange": 0.733,
+    "stdDev": 3.45
+  },
+  "runs": [
+    {
+      "id": "vitejs/vite#24289",
+      "run": 1,
+      "headSha": "8efba7420023b4ef9c570a1321d32cdcc657caf4",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 45,
+        "aiLeverage": 10,
+        "quality": 65,
+        "total": 44
+      },
+      "summary": "Adds support for @vitejs/devtools 0.9 as a peer dependency, a small compatibility tweak but lacks a description and broader context.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 955,
+      "inputTokens": 883,
+      "outputTokens": 248
+    },
+    {
+      "id": "vitejs/vite#24289",
+      "run": 2,
+      "headSha": "8efba7420023b4ef9c570a1321d32cdcc657caf4",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 45,
+        "aiLeverage": 10,
+        "quality": 70,
+        "total": 46
+      },
+      "summary": "Adds support for @vitejs/devtools version 0.9 in peerDependencies, a small but useful compatibility tweak, though lacking a description.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 1084,
+      "inputTokens": 883,
+      "outputTokens": 207
+    },
+    {
+      "id": "vitejs/vite#24289",
+      "run": 3,
+      "headSha": "8efba7420023b4ef9c570a1321d32cdcc657caf4",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 50,
+        "aiLeverage": 15,
+        "quality": 65,
+        "total": 47
+      },
+      "summary": "Adds support for @vitejs/devtools version 0.9 in peerDependencies, a small but useful compatibility tweak, though the PR lacks a description.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 591,
+      "inputTokens": 883,
+      "outputTokens": 219
+    },
+    {
+      "id": "vitejs/vite#24210",
+      "run": 1,
+      "headSha": "b48b8f748b32dd4ff70d542f0c24d18443dea978",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 45,
+        "aiLeverage": 20,
+        "quality": 60,
+        "total": 45
+      },
+      "summary": "Adds a new blog post and accompanying OG image announcing Vite 8.4; provides useful release information but has a generic PR description and no clear AI usage signals.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 959,
+      "inputTokens": 1656,
+      "outputTokens": 282
+    },
+    {
+      "id": "honojs/hono#5681",
+      "run": 1,
+      "headSha": "c406e2c46e707d4a07440e3462b43a1ac6e038c5",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 78,
+        "aiLeverage": 85,
+        "quality": 85,
+        "total": 83
+      },
+      "summary": "Adds a security fix to skip keys containing \"constructor.prototype\" in body parsing, preventing prototype pollution, with accompanying tests; AI-generated but well‑reviewed and cleanly implemented.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 639,
+      "inputTokens": 1225,
+      "outputTokens": 236
+    },
+    {
+      "id": "honojs/hono#5681",
+      "run": 2,
+      "headSha": "c406e2c46e707d4a07440e3462b43a1ac6e038c5",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 85,
+        "aiLeverage": 85,
+        "quality": 90,
+        "total": 87
+      },
+      "summary": "Adds a security fix to skip keys containing \"constructor.prototype\" during body parsing, with comprehensive tests, authored by an AI maintainer.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 1138,
+      "inputTokens": 1225,
+      "outputTokens": 265
+    },
+    {
+      "id": "honojs/hono#5681",
+      "run": 3,
+      "headSha": "c406e2c46e707d4a07440e3462b43a1ac6e038c5",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 82,
+        "aiLeverage": 85,
+        "quality": 88,
+        "total": 85
+      },
+      "summary": "Adds a security fix to skip keys containing \"constructor.prototype\" in parseBody, preventing prototype pollution, and includes targeted tests; the change is focused, well‑described, and cleanly implemented.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 1285,
+      "inputTokens": 1225,
+      "outputTokens": 336
+    },
+    {
+      "id": "honojs/hono#5693",
+      "run": 1,
+      "headSha": "08c35ced5ae85062782c77228053bf3e7b587c23",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 78,
+        "aiLeverage": 30,
+        "quality": 85,
+        "total": 69
+      },
+      "summary": "Introduces a new hono/handler entry point with composeHandlers, defineHandler and defineMiddleware, adding tests and proper export updates; a solid, well‑documented feature addition with good quality but no clear AI involvement.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 1245,
+      "inputTokens": 4941,
+      "outputTokens": 269
+    },
+    {
+      "id": "honojs/hono#5525",
+      "run": 1,
+      "headSha": "450968e8a0cd7abbfa6a4d690f82d554e6de3281",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 75,
+        "aiLeverage": 25,
+        "quality": 80,
+        "total": 65
+      },
+      "summary": "Fixes TrieRouter's failure to match multi-segment regex parameters followed by another param, adds comprehensive tests and implements split‑match logic; well‑described and focused, with modest AI involvement.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 837,
+      "inputTokens": 3287,
+      "outputTokens": 264
+    },
+    {
+      "id": "honojs/hono#5525",
+      "run": 2,
+      "headSha": "450968e8a0cd7abbfa6a4d690f82d554e6de3281",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 70,
+        "aiLeverage": 20,
+        "quality": 80,
+        "total": 62
+      },
+      "summary": "Fixes a routing bug where multi‑segment regex parameters followed by another param weren’t matched, adds comprehensive tests and deduplication logic, showing solid quality but modest overall impact.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 1567,
+      "inputTokens": 3287,
+      "outputTokens": 313
+    },
+    {
+      "id": "honojs/hono#5525",
+      "run": 3,
+      "headSha": "450968e8a0cd7abbfa6a4d690f82d554e6de3281",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 78,
+        "aiLeverage": 20,
+        "quality": 80,
+        "total": 64
+      },
+      "summary": "Fixes a routing bug where multi‑segment regex params followed by another param weren’t matched, adding comprehensive tests and internal logic to split matches; well‑described and tested, with minimal signs of AI assistance.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 1045,
+      "inputTokens": 3287,
+      "outputTokens": 297
+    },
+    {
+      "id": "colinhacks/zod#6772",
+      "run": 1,
+      "headSha": "8fe17ca883dbfaba4db944bff46bd82a99cd4d6f",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 78,
+        "aiLeverage": 25,
+        "quality": 85,
+        "total": 68
+      },
+      "summary": "Fixes Zod union error handling by de‑duplicating shared issues, reducing massive error messages and improving performance, with thorough tests and documentation; well‑described and clean but shows little evidence of AI assistance.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 1949,
+      "inputTokens": 2816,
+      "outputTokens": 433
+    },
+    {
+      "id": "TanStack/query#12694",
+      "run": 1,
+      "headSha": "4acdb7de4d5fdcb8c47180ee88ef5fb1765981d2",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 25,
+        "aiLeverage": 45,
+        "quality": 85,
+        "total": 54
+      },
+      "summary": "Renames knip.ts to knip.config.ts and updates tsconfig include, a small dev‑only refactor with clear description and proper scope.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 662,
+      "inputTokens": 1161,
+      "outputTokens": 232
+    },
+    {
+      "id": "TanStack/query#12694",
+      "run": 2,
+      "headSha": "4acdb7de4d5fdcb8c47180ee88ef5fb1765981d2",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 25,
+        "aiLeverage": 65,
+        "quality": 80,
+        "total": 57
+      },
+      "summary": "Renames knip.ts to knip.config.ts and updates tsconfig include, a small config tweak with clear description and minimal impact.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 1585,
+      "inputTokens": 1161,
+      "outputTokens": 252
+    },
+    {
+      "id": "TanStack/query#12694",
+      "run": 3,
+      "headSha": "4acdb7de4d5fdcb8c47180ee88ef5fb1765981d2",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 30,
+        "aiLeverage": 60,
+        "quality": 85,
+        "total": 60
+      },
+      "summary": "Renames knip.ts to knip.config.ts and updates tsconfig include, a small focused config change with clear description and proper documentation, aided by AI-generated release notes.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 1047,
+      "inputTokens": 1161,
+      "outputTokens": 246
+    },
+    {
+      "id": "TanStack/query#12628",
+      "run": 1,
+      "headSha": "a2a8ccc3908b7fed8c7f10399e2a1e15936d1dea",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 85,
+        "aiLeverage": 85,
+        "quality": 82,
+        "total": 84
+      },
+      "summary": "The PR replaces goober with a static stylesheet for devtools, fixing Trusted Types issues and improving CSP/shadow‑DOM support, with thorough docs, type updates, and tests; it was generated with Claude and shows solid quality despite its size.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 1322,
+      "inputTokens": 4770,
+      "outputTokens": 271
+    },
+    {
+      "id": "microsoft/vscode#347186",
+      "run": 1,
+      "headSha": "c9e4658354b9256e5982fcf9e0ef377490a31819",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 50,
+        "aiLeverage": 78,
+        "quality": 82,
+        "total": 70
+      },
+      "summary": "Adds tests to verify that hooks‑only plugins correctly refresh the hook inventory and local inventory, addressing a discovery issue; test‑only change that is focused and well‑implemented but does not modify production code.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 3024,
+      "inputTokens": 1930,
+      "outputTokens": 357
+    },
+    {
+      "id": "microsoft/vscode#347186",
+      "run": 2,
+      "headSha": "c9e4658354b9256e5982fcf9e0ef377490a31819",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 55,
+        "aiLeverage": 85,
+        "quality": 75,
+        "total": 71
+      },
+      "summary": "Adds test coverage for hooks‑only plugin discovery and inventory refresh, improving reliability without code changes; AI‑generated but well‑structured tests, though impact is limited to testing.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 1577,
+      "inputTokens": 1930,
+      "outputTokens": 284
+    },
+    {
+      "id": "microsoft/vscode#347186",
+      "run": 3,
+      "headSha": "c9e4658354b9256e5982fcf9e0ef377490a31819",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 55,
+        "aiLeverage": 70,
+        "quality": 78,
+        "total": 68
+      },
+      "summary": "Adds test coverage to verify that hooks‑only plugins correctly refresh hook inventory and local rows/counts, improving reliability; focused, well‑structured test changes likely generated with AI assistance.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 1429,
+      "inputTokens": 1930,
+      "outputTokens": 344
+    },
+    {
+      "id": "react/react#38368",
+      "run": 1,
+      "headSha": "8db94e82329cbf48b56cafcbbba80e5dd9b34882",
+      "outcome": "ok",
+      "attempts": 1,
+      "scores": {
+        "impact": 78,
+        "aiLeverage": 25,
+        "quality": 70,
+        "total": 62
+      },
+      "summary": "Removes the legacy mode flag throughout the repository, deleting related imports, conditionals and legacy tests; a focused but large refactor that simplifies the codebase though its size and lack of new tests keep quality moderate.",
+      "model": "openai/gpt-oss-120b",
+      "latencyMs": 1711,
+      "inputTokens": 4271,
+      "outputTokens": 519
+    }
+  ]
+}

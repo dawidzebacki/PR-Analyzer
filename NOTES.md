@@ -30,6 +30,7 @@ Will be distilled into README sections (Design Decisions, AI Usage, What I'd Do 
 - feat/evals: PR snapshots are committed, so eval runs are reproducible and need no GitHub calls
 - feat/evals: The harness disables SDK retries and paces itself, so latency excludes rate-limit waiting
 - feat/eval-review: The review tool hides model scores to avoid anchoring, and strips control characters from PR text before printing it
+- feat/eval-gate: The gate compares schema validity, in-range share and stability with a committed baseline; rate limits skip it with a warning instead of failing the PR
 
 ## Issues & Fixes
 

@@ -18,6 +18,12 @@ export function isDailyQuota(message: string): boolean {
   return /per day|\bTPD\b|\bRPD\b|PerDay/i.test(message);
 }
 
+/** Rate limits, provider errors and lost connections: nothing the change under test caused. */
+export function isUnavailable(error: LLMError): boolean {
+  if (error.kind === "rate_limit") return true;
+  return error.kind === "api" && (error.status === undefined || error.status >= 500);
+}
+
 export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -63,7 +69,7 @@ export async function runJob(
       }
       if (isDailyQuota(error.message)) throw new DailyQuotaError(error.message);
 
-      const transient = error.kind === "rate_limit" || (error.status ?? 0) >= 500;
+      const transient = isUnavailable(error);
       if (!transient || retry >= BACKOFF_MS.length) throw error;
       log(`  ${job.id} run ${job.run}: ${error.status ?? error.kind}, retrying in ${BACKOFF_MS[retry] / 1000}s`);
       await wait(BACKOFF_MS[retry]);

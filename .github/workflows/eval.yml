@@ -1,0 +1,47 @@
+name: Eval gate
+
+# Calls a real model, so it only runs when scoring behaviour could have changed.
+# Lint, types, unit tests and build run on every pull request in ci.yml.
+on:
+  pull_request:
+    paths:
+      - "src/prompts/**"
+      - "src/lib/llm/**"
+      - "src/lib/scoring.ts"
+      - "src/lib/score.ts"
+      - "src/schemas/**"
+      - "evals/**/*.ts"
+      - "evals/dataset.jsonl"
+      - "evals/baseline.json"
+      - "evals/fixtures/**"
+      - ".github/workflows/eval.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - name: Score the 10-PR subset and compare with the baseline
+        run: bun run eval:gate
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          EVAL_GATE_FORK: ${{ github.event.pull_request.head.repo.fork }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-gate-run
+          path: evals/.partial/gate-run.json
+          include-hidden-files: true
+          if-no-files-found: ignore

@@ -100,6 +100,8 @@ async function editLabels(c: EvalCase, io: ReviewIO): Promise<EvalCase | null> {
 export interface ReviewOptions {
   io: ReviewIO;
   loadPR: (c: EvalCase) => Promise<ParsedPR>;
+  /** Limits which draft cases are offered. */
+  include?: (c: EvalCase) => boolean;
   /** Called after every accepted case, so quitting never loses work. */
   save: (cases: EvalCase[]) => void;
   now?: () => Date;
@@ -107,10 +109,10 @@ export interface ReviewOptions {
 
 export async function reviewCases(
   cases: EvalCase[],
-  { io, loadPR, save, now = () => new Date() }: ReviewOptions,
+  { io, loadPR, save, include = () => true, now = () => new Date() }: ReviewOptions,
 ): Promise<{ accepted: number; skipped: number; remaining: number }> {
   const result = [...cases];
-  const pending = result.flatMap((c, index) => (c.needs_human_review ? [index] : []));
+  const pending = result.flatMap((c, index) => (c.needs_human_review && include(c) ? [index] : []));
   let accepted = 0;
   let skipped = 0;
 
