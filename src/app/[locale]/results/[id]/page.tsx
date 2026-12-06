@@ -12,9 +12,11 @@ import { PRList } from "@/components/dashboard/PRList";
 import { FailedPRs } from "@/components/dashboard/FailedPRs";
 import { AuthorStats } from "@/components/dashboard/AuthorStats";
 import { Recommendations } from "@/components/dashboard/Recommendations";
+import { ExampleBanner } from "@/components/dashboard/ExampleBanner";
 import { ShareBar } from "@/components/dashboard/ShareBar";
 import { ErrorState, type ErrorVariant } from "@/components/shared/ErrorState";
 import { Container } from "@/components/ui/Container";
+import { EXAMPLE_RESULT_ID } from "@/constants";
 import { sectionContainerVariants } from "@/lib/animations";
 
 interface ResultsPageProps {
@@ -82,6 +84,8 @@ export default function ResultsPage({ params }: ResultsPageProps) {
           initial="hidden"
           animate="visible"
         >
+          {id === EXAMPLE_RESULT_ID && <ExampleBanner analysis={data} />}
+
           <RepoHeader
             repoName={data.repoName}
             repoUrl={data.repoUrl}

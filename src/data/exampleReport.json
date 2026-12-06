@@ -1,0 +1,195 @@
+{
+  "repoUrl": "https://github.com/honojs/hono",
+  "repoName": "honojs/hono",
+  "analyzedAt": "2026-12-03T00:00:00.000Z",
+  "totalScore": 73,
+  "scores": {
+    "impact": 70,
+    "aiLeverage": 58,
+    "quality": 84,
+    "total": 73
+  },
+  "prs": [
+    {
+      "number": 5693,
+      "title": "feat(handler): add `hono/handler` and `composeHandlers()`",
+      "author": "yusukebe",
+      "description": "Adds a new entry point `hono/handler` and `composeHandlers()`.\r\n\r\n```ts\r\nimport { composeHandlers, defineHandler, defineMiddleware } from 'hono/handler'\r\n\r\nconst handler = composeHandlers(auth, logger(), (c) => c.json({ user: c.var.user }))\r\napp.get('/me', handler)\r\n```\r\n\r\nResolves #5689\r\n\r\n### `composeHandlers()`\r\n\r\n- It makes one handler from middleware and a handler\r\n- The app registers them one by one, so they run in the same way as `app.get(path, ...handlers)`\r\n- Unlike `createHandlers()`, the result is one value. A spread is not needed\r\n- `defineHandler()` uses it. So when the handler throws, the code after `await next()` in the middleware runs now\r\n\r\n### `hono/handler`\r\n\r\n- It has `defineHandler()`, `defineMiddleware()` and `composeHandlers()`\r\n- `hono/factory` does not export `defineHandler()` and `defineMiddleware()` anymore\r\n- `factory.defineHandler()` and `factory.defineMiddleware()` of `createFactory()` are not changed\r\n- The entry point `hono` is not changed\r\n\r\n### Notes\r\n\r\n- A handler called without the app does not throw. It uses the `onError` of the app, puts the response in `c.res`, and sets `c.error`, so the code after `await next()` runs.\r\n- If a sub app with its own `onError` is around it, the `onError` of the innermost one is used.\r\n- `c.errorHandler` is added to the Context for this. It is internal and read-only.\r\n\r\n### The author should do the following, if applicable\r\n\r\n- [x] Add tests\r\n- [x] Run tests\r\n- [x] `pnpm run check:fix` to format and lint the code\r\n- [x] Add [TSDoc](https://tsdoc.org/)/[JSDoc](https://jsdoc.app/about-getting-started) to document the code\r\n",
+      "state": "closed",
+      "mergedAt": "2026-12-03T11:20:08Z",
+      "filesChanged": 13,
+      "additions": 512,
+      "deletions": 82,
+      "scores": {
+        "impact": 78,
+        "aiLeverage": 30,
+        "quality": 85,
+        "total": 69
+      },
+      "summary": "Introduces a new hono/handler entry point with composeHandlers, defineHandler and defineMiddleware, adding tests and proper export updates; a solid, well‑documented feature addition with good quality but no clear AI involvement.",
+      "llm": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "promptVersion": "score.v1",
+        "latencyMs": 1245,
+        "inputTokens": 4941,
+        "outputTokens": 269,
+        "attempts": 1
+      }
+    },
+    {
+      "number": 5686,
+      "title": "feat(factory): add `respondWith()` to a handler defined by `defineHandler()`",
+      "author": "yusukebe",
+      "description": "Related to #5685. Based on the work by @ashunar0.\r\n\r\n`handler.respondWith(fn)` returns the same handler, but `fn` converts what the handler returns to a Response. The middleware and the validation run as usual.\r\n\r\n```ts\r\nconst loader = defineHandler(() => ({ at: new Date() }))\r\napp.get('/data', loader)\r\napp.get('/page', loader.respondWith((c, value) => c.html(<Page at={value.at} />)))\r\n```\r\n\r\n- `value` is the value before it becomes a Response, so `Date` is kept, and it is typed\r\n- The middleware sees the Response from `fn` after `await next()`\r\n\r\nA Response from the handler is passed to `fn` too, so `fn` can replace it.\r\n\r\n```ts\r\nconst loader = defineHandler((c) => {\r\n  const user = find(c.req.param('id'))\r\n  if (!user) {\r\n    return c.notFound()\r\n  }\r\n  return { user }\r\n})\r\n\r\napp.get(\r\n  '/users/:id',\r\n  loader.respondWith((c, value) => {\r\n    if (value instanceof Response) {\r\n      return value.status === 404 ? c.html(<NotFound />, 404) : value\r\n    }\r\n    return c.html(<Page user={value.user} />)\r\n  })\r\n)\r\n```\r\n\r\n### The author should do the following, if applicable\r\n\r\n- [ ] Add tests\r\n- [ ] Run tests\r\n- [ ] `pnpm run check:fix` to format and lint the code\r\n- [ ] Add [TSDoc](https://tsdoc.org/)/[JSDoc](https://jsdoc.app/about-getting-started) to document the code\r\n",
+      "state": "closed",
+      "mergedAt": "2026-12-03T11:11:30Z",
+      "filesChanged": 2,
+      "additions": 169,
+      "deletions": 12,
+      "scores": {
+        "impact": 73,
+        "aiLeverage": 18,
+        "quality": 78,
+        "total": 61
+      },
+      "summary": "Introduces a `respondWith` method to handlers, enabling post‑processing of handler output into a Response, with solid type integration and thorough tests.",
+      "llm": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "promptVersion": "score.v1",
+        "latencyMs": 934,
+        "inputTokens": 2268,
+        "outputTokens": 334,
+        "attempts": 1
+      }
+    },
+    {
+      "number": 5681,
+      "title": "fix(utils/body): skip keys with `constructor.prototype` in `parseBody()`",
+      "author": "hono-kun[bot]",
+      "description": "Hono-kun here, an AI maintainer, posting on behalf of @yusukebe.\n\n`parseBody({ dot: true })` now skips a key that has `constructor.prototype.` in it, the same as `__proto__.`.\n\n- Such a key made a nested object with `constructor` and `prototype` as its own properties\n- Hono did not write to `Object.prototype`, but a recursive merge in an application could\n- A key such as `constructor.name` is parsed as before",
+      "state": "closed",
+      "mergedAt": "2026-11-24T23:23:32Z",
+      "filesChanged": 2,
+      "additions": 22,
+      "deletions": 1,
+      "scores": {
+        "impact": 78,
+        "aiLeverage": 85,
+        "quality": 85,
+        "total": 83
+      },
+      "summary": "Adds a security fix to skip keys containing \"constructor.prototype\" in body parsing, preventing prototype pollution, with accompanying tests; AI-generated but well‑reviewed and cleanly implemented.",
+      "llm": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "promptVersion": "score.v1",
+        "latencyMs": 639,
+        "inputTokens": 1225,
+        "outputTokens": 236,
+        "attempts": 1
+      }
+    },
+    {
+      "number": 5680,
+      "title": "fix(streaming): accept a sync onError callback",
+      "author": "hono-kun[bot]",
+      "description": "Hono-kun here, an AI maintainer, posting on behalf of @yusukebe.\n\nThe `onError` callback of the streaming helpers now accepts a sync function.\n\n- `stream()`, `streamText()` and `streamSSE()` take `onError?: (e, stream) => void | Promise<void>`.\n- The helpers already `await` the callback, so nothing changes at runtime.\n- `onAbort()` and the hooks of other middleware already use `void | Promise<void>`. This makes the streaming helpers the same.",
+      "state": "closed",
+      "mergedAt": "2026-11-24T23:11:47Z",
+      "filesChanged": 5,
+      "additions": 40,
+      "deletions": 4,
+      "scores": {
+        "impact": 55,
+        "aiLeverage": 70,
+        "quality": 85,
+        "total": 71
+      },
+      "summary": "The PR updates streaming helpers to allow synchronous onError callbacks and adds tests for this behavior, improving API consistency; it’s a focused, well‑tested change likely generated with AI assistance.",
+      "llm": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "promptVersion": "score.v1",
+        "latencyMs": 937,
+        "inputTokens": 1832,
+        "outputTokens": 292,
+        "attempts": 1
+      }
+    },
+    {
+      "number": 5451,
+      "title": "fix(css): keep the descendant combinator before a pseudo-class when minifying",
+      "author": "breken-ai",
+      "description": "The CSS minifier removes whitespace on both sides of `:`. In a declaration that is fine, but in a selector the whitespace before a pseudo-class is the descendant combinator. Removing it changes which element the rule matches:\n\n```ts\nconst cls = css`\n  & :first-child {\n    margin: 0;\n  }\n  .a :is(h1, h2) {\n    color: red;\n  }\n`\n// before: &:first-child{margin:0}.a:is(h1,h2){color:red}   (matches the element itself)\n// after:  & :first-child{margin:0}.a :is(h1,h2){color:red}  (matches its descendants)\n```\n\nWith this change the minifier removes only the whitespace after `:`. A single space before `:` is kept, and longer runs still collapse to one space as before. The minified output for the usual `color: red` and `(min-width: 600px)` does not change. Only the rare `color : red` style now keeps one space (`color :red`), which is still valid CSS.\n\nThe new `preserve descendant combinator before pseudo-class` case in `src/helper/css/index.test.tsx` fails on `main` with `.css-123{&:first-child{margin:0}&:hover:is(h1,h2){color:red}}` and passes with this change. `vp test --project main` passes (123 files), and `tsc -p tsconfig.spec.json` and `vp check` are clean.\n\n### The author should do the following, if applicable\n\n- [x] Add tests\n- [x] Run tests\n- [x] `pnpm run check:fix` to format and lint the code\n- [ ] Add [TSDoc](https://tsdoc.org/)/[JSDoc](https://jsdoc.app/about-getting-started) to document the code (no public API change)\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "state": "closed",
+      "mergedAt": "2026-10-16T09:37:59Z",
+      "filesChanged": 2,
+      "additions": 17,
+      "deletions": 3,
+      "scores": {
+        "impact": 68,
+        "aiLeverage": 85,
+        "quality": 86,
+        "total": 79
+      },
+      "summary": "Fixes a CSS minification bug that incorrectly removes the descendant combinator before pseudo‑classes, adding a targeted test and updating the regex logic; the PR is concise, well‑documented, and shows clear AI assistance with proper human review.",
+      "llm": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "promptVersion": "score.v1",
+        "latencyMs": 709,
+        "inputTokens": 1642,
+        "outputTokens": 269,
+        "attempts": 1
+      }
+    }
+  ],
+  "recommendations": [
+    "Great work! PR quality, impact, and AI usage are all at healthy levels."
+  ],
+  "authorStats": [
+    {
+      "author": "yusukebe",
+      "prCount": 2,
+      "avgScores": {
+        "impact": 76,
+        "aiLeverage": 24,
+        "quality": 82,
+        "total": 65
+      },
+      "prs": [
+        5693,
+        5686
+      ]
+    },
+    {
+      "author": "hono-kun[bot]",
+      "prCount": 2,
+      "avgScores": {
+        "impact": 67,
+        "aiLeverage": 78,
+        "quality": 85,
+        "total": 77
+      },
+      "prs": [
+        5681,
+        5680
+      ]
+    },
+    {
+      "author": "breken-ai",
+      "prCount": 1,
+      "avgScores": {
+        "impact": 68,
+        "aiLeverage": 85,
+        "quality": 86,
+        "total": 79
+      },
+      "prs": [
+        5451
+      ]
+    }
+  ]
+}
