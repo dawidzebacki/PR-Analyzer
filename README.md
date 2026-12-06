@@ -11,7 +11,7 @@ Score any public GitHub repository's pull requests on three dimensions — **Imp
 
 ## Live Demo
 
-[demo link](https://dawidzebacki-pr-analyzer.vercel.app/en)
+[demo link](https://dawidzebacki-pr-analyzer.vercel.app/en) · [See an example report](https://dawidzebacki-pr-analyzer.vercel.app/en/results/example): a saved report of 5 merged PRs from `honojs/hono`, scored with the eval run of 2026-12-03. It works without an API key and does not call GitHub. Locally: `/en/results/example`.
 
 ---
 
@@ -175,6 +175,7 @@ Impact is the weakest dimension: on 24 of 40 PRs the first-run score is above th
 - **Repo analysis** — paste any public GitHub URL, pick a scope (merged / open / closed / all) and type filter (feat / fix / chore / etc.) via a dialog, get a full dashboard.
 - **Single PR analysis** — paste a PR URL for a deep-dive on one change.
 - **Max 5 PRs per analysis** — keeps prompts within context, response quality high, and Groq usage cheap.
+- **Example report** — a fixed link, `/results/example`, serves a saved report and labels it as an example. It is built from real eval data by `bun run docs:example-report`, with no live LLM or GitHub calls.
 - **Dashboard** — total score, dimension breakdown radar, per-PR cards with rationale, top contributors, recommendations.
 - **Share & export** — shareable URL (`?repo=...`) and downloadable PNG score badge.
 - **Bilingual UI** — English + Polish, locale prefix routing, full translation parity.
