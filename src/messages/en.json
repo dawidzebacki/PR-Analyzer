@@ -22,6 +22,7 @@
     "inputPlaceholder": "https://github.com/owner/repo or /pull/123",
     "inputHint": "Paste a whole repository or a single pull request — we'll analyze either.",
     "cta": "Analyze PR",
+    "seeExample": "See an example report",
     "trust": "Free • No login required • Public repos only",
     "illustration": {
       "score": "Score",
@@ -98,6 +99,11 @@
   },
   "results": {
     "heading": "Results for {id}"
+  },
+  "example": {
+    "badge": "Example",
+    "message": "This is a saved report, not a live analysis: {count} merged PRs from {repo}, scored on {date} with {model} (prompt {prompt}). It needs no API key and does not use GitHub rate limits.",
+    "cta": "Analyze your own repository"
   },
   "dashboard": {
     "failedTitle": "{count, plural, one {# pull request could not be scored} other {# pull requests could not be scored}}",

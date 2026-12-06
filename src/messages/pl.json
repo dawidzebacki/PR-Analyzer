@@ -22,6 +22,7 @@
     "inputPlaceholder": "https://github.com/właściciel/repo lub /pull/123",
     "inputHint": "Wklej całe repozytorium albo pojedynczy pull request — zanalizujemy jedno i drugie.",
     "cta": "Analizuj PR",
+    "seeExample": "Zobacz przykładowy raport",
     "trust": "Darmowe • Bez logowania • Tylko publiczne repozytoria",
     "illustration": {
       "score": "Wynik",
@@ -98,6 +99,11 @@
   },
   "results": {
     "heading": "Wyniki dla {id}"
+  },
+  "example": {
+    "badge": "Przykład",
+    "message": "To zapisany raport, a nie analiza na żywo: {count} zmergowanych PR-ów z {repo}, ocenionych {date} modelem {model} (prompt {prompt}). Nie wymaga klucza API i nie zużywa limitów GitHuba.",
+    "cta": "Przeanalizuj własne repozytorium"
   },
   "dashboard": {
     "failedTitle": "{count, plural, one {Nie udało się ocenić # pull requesta} few {Nie udało się ocenić # pull requesty} many {Nie udało się ocenić # pull requestów} other {Nie udało się ocenić # pull requesta}}",

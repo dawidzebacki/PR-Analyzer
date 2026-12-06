@@ -10,6 +10,7 @@ const meta = {
   args: {
     inputPlaceholder: "https://github.com/owner/repo",
     ctaText: "Analyze",
+    exampleText: "See an example report",
   },
 } satisfies Meta<typeof HeroForm>;
 

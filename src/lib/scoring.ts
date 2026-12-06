@@ -47,7 +47,7 @@ function failureReason(error: unknown): PRFailureReason {
 
 // --- Author stats ---
 
-function calculateAuthorStats(analyses: PRAnalysis[]): AuthorStats[] {
+export function calculateAuthorStats(analyses: PRAnalysis[]): AuthorStats[] {
   const byAuthor = new Map<string, PRAnalysis[]>();
 
   for (const pr of analyses) {
@@ -78,7 +78,7 @@ function calculateAuthorStats(analyses: PRAnalysis[]): AuthorStats[] {
 
 // --- Recommendations ---
 
-function generateRecommendations(analyses: PRAnalysis[]): string[] {
+export function generateRecommendations(analyses: PRAnalysis[]): string[] {
   const recommendations: string[] = [];
   const avgScores = {
     impact: Math.round(analyses.reduce((s, p) => s + p.scores.impact, 0) / analyses.length),

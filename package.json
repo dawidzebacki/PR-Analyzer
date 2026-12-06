@@ -14,6 +14,7 @@
     "eval:gate": "bun evals/gate.ts",
     "eval:baseline": "bun evals/baseline.ts",
     "docs:screenshot": "tsx scripts/screenshot-dashboard.ts",
+    "docs:example-report": "tsx scripts/build-example-report.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

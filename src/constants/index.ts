@@ -50,6 +50,9 @@ export const PR_SCOPES = ["all", "merged", "open", "closed"] as const;
 
 export type PRScope = (typeof PR_SCOPES)[number];
 
+// Saved example report, served without calling GitHub or an LLM
+export const EXAMPLE_RESULT_ID = "example";
+
 // Cache
 export const CACHE_TTL_MS = 3_600_000; // 1 hour
 

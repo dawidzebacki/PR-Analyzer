@@ -1,7 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { EXAMPLE_RESULT_ID } from "@/constants";
+import exampleReport from "@/data/exampleReport.json";
 import { readResult } from "@/lib/resultsStorage";
+import { repoAnalysisSchema } from "@/schemas";
 import type { ApiResponse } from "@/types/api";
 import type { RepoAnalysis } from "@/types/scoring";
 
@@ -16,6 +19,8 @@ export class ResultsError extends Error {
 }
 
 async function fetchResults(id: string): Promise<RepoAnalysis> {
+  if (id === EXAMPLE_RESULT_ID) return repoAnalysisSchema.parse(exampleReport);
+
   const cached = readResult(id);
   if (cached) return cached;
 
