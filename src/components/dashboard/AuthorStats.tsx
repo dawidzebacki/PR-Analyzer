@@ -66,7 +66,7 @@ export function AuthorStats({ authorStats, prs, repoAvg }: AuthorStatsProps) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2
           id="authors-heading"
-          className="font-heading text-[1.5rem] font-bold leading-[1.875rem] tracking-[-0.0625rem] text-navy lg:text-[2rem] lg:leading-[2.375rem]"
+          className="font-heading text-[1.5rem] font-bold leading-[1.875rem] tracking-[-0.03rem] text-navy lg:text-[2rem] lg:leading-[2.375rem]"
         >
           {t("authors")}
         </h2>

@@ -68,7 +68,7 @@ export function CTASection() {
   }
 
   return (
-    <section className="bg-navy py-20 lg:py-28">
+    <section className="bg-board py-20 lg:py-28">
       <div className="mx-auto max-w-[1110px] px-[18px]">
         <motion.div
           variants={stagger}
@@ -79,14 +79,14 @@ export function CTASection() {
         >
           <motion.h2
             variants={fadeInUp}
-            className="font-heading text-[2rem] font-bold leading-[2.375rem] tracking-[-0.0625rem] text-white lg:text-[3rem] lg:leading-[3.375rem] lg:tracking-[-0.1125rem]"
+            className="font-heading text-[2rem] font-bold leading-[2.375rem] tracking-[-0.03rem] text-white lg:text-[3rem] lg:leading-[3.375rem] lg:tracking-[-0.09rem]"
           >
             {t("title")}
           </motion.h2>
 
           <motion.p
             variants={fadeInUp}
-            className="mx-auto mt-4 max-w-2xl text-lg leading-7 text-white/70"
+            className="mx-auto mt-4 max-w-2xl text-lg leading-7 text-white/80"
           >
             {t("subtitle")}
           </motion.p>
@@ -106,11 +106,11 @@ export function CTASection() {
                   {...register("repoUrl")}
                 />
               </div>
-              <Button type="submit" variant="primary" size="lg" loading={isLoading}>
+              <Button type="submit" variant="accent" size="lg" loading={isLoading}>
                 {isLoading ? tCommon("loading") : t("button")}
               </Button>
             </form>
-            {isLoading && <AnalysisWaitHint className="text-white/70" />}
+            {isLoading && <AnalysisWaitHint className="text-white/80" />}
             {error instanceof AnalyzeError && (
               <p className="mt-3 text-sm text-error">
                 {tErrors(error.code as Parameters<typeof tErrors>[0])}

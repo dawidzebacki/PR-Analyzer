@@ -16,7 +16,7 @@ export function HowItWorks() {
     <section id="howItWorks" className="bg-background py-20 lg:py-28">
       <div className="mx-auto max-w-[1110px] px-[18px]">
         <div className="text-center animate-fade-in-up">
-          <h2 className="font-heading text-[2rem] font-bold leading-[2.375rem] tracking-[-0.0625rem] text-navy lg:text-[3rem] lg:leading-[3.375rem] lg:tracking-[-0.1125rem]">
+          <h2 className="font-heading text-[2rem] font-bold leading-[2.375rem] tracking-[-0.03rem] text-navy lg:text-[3rem] lg:leading-[3.375rem] lg:tracking-[-0.09rem]">
             {t("title")}
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg leading-7 text-text-muted">
@@ -24,44 +24,34 @@ export function HowItWorks() {
           </p>
         </div>
 
-        <div className="relative mt-16">
-          {/* Dashed connector line — desktop only */}
-          <div
-            className="absolute top-14 right-[calc(16.67%+12px)] left-[calc(16.67%+12px)] hidden border-t-2 border-dashed border-border lg:block"
-            aria-hidden="true"
-          />
+        <ol className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {STEPS.map((step, index) => {
+            const Icon = step.icon;
 
-          <div className="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">
-            {STEPS.map((step, index) => {
-              const Icon = step.icon;
-
-              return (
-                <div
-                  key={step.key}
-                  className="relative flex flex-col items-center text-center animate-fade-in-up"
-                  style={{ animationDelay: `${index * 0.15}s` }}
-                >
-                  {/* Step number badge */}
-                  <div className="relative">
-                    <div className="flex h-28 w-28 items-center justify-center rounded-full bg-surface">
-                      <span className="absolute text-[4rem] font-bold leading-none text-border select-none">
-                        {index + 1}
-                      </span>
-                      <Icon className="relative z-10 h-8 w-8 text-primary" />
-                    </div>
-                  </div>
-
-                  <h3 className="mt-6 font-heading text-[1.5rem] font-bold leading-[1.875rem] tracking-[-0.0625rem] text-navy">
+            return (
+              <li
+                key={step.key}
+                className="flex flex-col overflow-hidden rounded-2xl bg-surface shadow-md shadow-pool/10 ring-1 ring-border animate-fade-in-up"
+                style={{ animationDelay: `${index * 0.15}s` }}
+              >
+                <div className="flex items-center justify-between bg-pool px-6 py-4 text-white">
+                  <span className="font-led text-5xl font-black leading-none text-led">
+                    {index + 1}
+                  </span>
+                  <Icon className="h-8 w-8" aria-hidden />
+                </div>
+                <div className="p-6">
+                  <h3 className="font-heading text-[1.5rem] font-bold leading-[1.875rem] tracking-[-0.03rem] text-navy">
                     {t(`${step.key}.title`)}
                   </h3>
-                  <p className="mt-3 max-w-xs text-base leading-6 text-text-muted">
+                  <p className="mt-3 text-base leading-6 text-text-muted">
                     {t(`${step.key}.description`)}
                   </p>
                 </div>
-              );
-            })}
-          </div>
-        </div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );

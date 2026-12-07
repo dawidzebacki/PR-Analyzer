@@ -36,8 +36,8 @@ const VARIANT_STYLES: Record<
   },
   info: {
     icon: Info,
-    className: "border-accent-blue/30 bg-accent-blue/10 text-navy",
-    iconClass: "text-accent-blue",
+    className: "border-primary/30 bg-primary/10 text-navy",
+    iconClass: "text-primary",
   },
 };
 

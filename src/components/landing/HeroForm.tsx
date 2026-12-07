@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod/v4";
 import { useTranslations } from "next-intl";
+import { Play } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { AnalysisWaitHint } from "./AnalysisWaitHint";
 import { EXAMPLE_RESULT_ID } from "@/constants";
@@ -81,27 +82,28 @@ export function HeroForm({ inputPlaceholder, inputHint, ctaText, exampleText }: 
             {...register("repoUrl")}
           />
         </div>
-        <Button type="submit" variant="primary" size="lg" loading={isLoading}>
+        <Button type="submit" variant="accent" size="lg" loading={isLoading}>
           {isLoading ? tCommon("loading") : ctaText}
         </Button>
       </form>
       {isLoading ? (
-        <AnalysisWaitHint />
+        <AnalysisWaitHint className="text-white/85" />
       ) : (
-        inputHint && <p className="mt-3 text-sm text-text-muted">{inputHint}</p>
+        inputHint && <p className="mt-3 text-sm text-white/85">{inputHint}</p>
       )}
       {exampleText && (
-        <p className="mt-3 text-sm">
+        <div className="mt-5">
           <Link
             href={`/results/${EXAMPLE_RESULT_ID}`}
-            className="font-medium text-primary underline underline-offset-4 hover:text-primary-hover"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border-2 border-white/70 px-5 py-2 text-base font-semibold text-white transition-colors duration-300 hover:border-led hover:text-led"
           >
+            <Play className="h-4 w-4 fill-current" aria-hidden />
             {exampleText}
           </Link>
-        </p>
+        </div>
       )}
       {error instanceof AnalyzeError && (
-        <p className="mt-3 text-sm text-error">
+        <p className="mt-3 rounded-lg bg-white px-3 py-2 text-sm font-medium text-error">
           {tErrors(error.code as Parameters<typeof tErrors>[0])}
         </p>
       )}

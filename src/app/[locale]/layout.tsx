@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, PT_Serif } from "next/font/google";
+import { Inter, Bricolage_Grotesque, Doto } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
@@ -16,10 +16,17 @@ const inter = Inter({
   display: "swap",
 });
 
-const ptSerif = PT_Serif({
-  variable: "--font-pt-serif",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin", "latin-ext"],
-  weight: "700",
+  weight: ["600", "700", "800"],
+  display: "swap",
+});
+
+const doto = Doto({
+  variable: "--font-doto",
+  subsets: ["latin", "latin-ext"],
+  weight: ["700", "900"],
   display: "swap",
 });
 
@@ -96,7 +103,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${ptSerif.variable} h-full antialiased`}
+      className={`${inter.variable} ${bricolage.variable} ${doto.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider messages={messages}>

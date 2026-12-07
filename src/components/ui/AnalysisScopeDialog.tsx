@@ -99,7 +99,7 @@ export function AnalysisScopeDialog({
 
             <h2
               id="scope-dialog-title"
-              className="font-heading text-2xl font-bold tracking-[-0.0625rem] text-navy"
+              className="font-heading text-2xl font-bold tracking-[-0.03rem] text-navy"
             >
               {t("title")}
             </h2>

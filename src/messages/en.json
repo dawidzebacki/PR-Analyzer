@@ -13,22 +13,27 @@
     "howItWorks": "How it Works",
     "scoring": "Scoring",
     "github": "GitHub",
-    "cta": "Get Started",
+    "cta": "Try it",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },
   "hero": {
-    "title": "Analyze Your GitHub PRs with AI",
-    "subtitle": "Get instant AI-powered insights on code quality, impact, and AI usage across your pull requests.",
+    "title": "Paste a repo. Watch 5 PRs race.",
+    "subtitle": "Paste any public GitHub repo. Every pull request gets scored on Impact, AI-Leverage and Quality. No login, no setup, no mercy.",
     "inputPlaceholder": "https://github.com/owner/repo or /pull/123",
-    "inputHint": "Paste a whole repository or a single pull request — we'll analyze either.",
-    "cta": "Analyze PR",
-    "seeExample": "See an example report",
+    "inputHint": "A whole repo or a single pull request. Both work.",
+    "cta": "Start",
+    "seeExample": "See a ready report, no waiting",
     "trust": "Free • No login required • Public repos only",
-    "illustration": {
-      "score": "Score",
-      "prsAnalyzed": "PRs Analyzed",
-      "qualityBadge": "Quality A"
+    "board": {
+      "title": "Live results",
+      "repo": "honojs/hono",
+      "caption": "Example: 5 merged PRs from honojs/hono. Your repo is next. Good luck.",
+      "aria": "Results board: five pull requests ranked by score"
+    },
+    "sound": {
+      "on": "Turn the finish fanfare on",
+      "off": "Turn the finish fanfare off"
     }
   },
   "socialProof": {
@@ -44,45 +49,46 @@
   },
   "howItWorks": {
     "title": "How It Works",
-    "subtitle": "Three simple steps to get AI-powered insights on your pull requests.",
+    "subtitle": "Three steps. The third one is where it gets awkward.",
     "step1": {
       "title": "Paste Your Repo URL",
-      "description": "Enter any public GitHub repository URL and we'll fetch the latest merged pull requests."
+      "description": "Any public GitHub repo. We grab the latest merged pull requests."
     },
     "step2": {
       "title": "AI Analyzes PRs",
-      "description": "Our AI engine scores each PR on impact, AI-leverage, and code quality using Claude."
+      "description": "A language model reads each diff and scores it. It can be wrong, so we measured how wrong."
     },
     "step3": {
-      "title": "Get Your Report",
-      "description": "View detailed scores, charts, and actionable insights in an interactive dashboard."
+      "title": "Read the verdict",
+      "description": "Scores, charts and recommendations. Yes, the weakest PR gets named."
     }
   },
   "scoring": {
     "title": "What We Measure",
-    "subtitle": "Every pull request is scored across three key dimensions to give you a complete picture.",
+    "subtitle": "Three dimensions per PR. One of them judges how you used AI. Yes, really.",
     "impact": {
       "title": "Impact",
-      "description": "Does the PR deliver real value? We measure meaningful changes versus trivial fixes and boilerplate."
+      "description": "Does the PR deliver real value, or is it a rename with ambitions?"
     },
     "aiLeverage": {
       "title": "AI Leverage",
-      "description": "Is there evidence of AI-assisted development? Higher scores reward skillful use of AI tools."
+      "description": "Is there evidence of AI-assisted work? Skillful use gets rewarded. Pasting and praying does not."
     },
     "quality": {
       "title": "Quality",
-      "description": "Engineering excellence: focused scope, clean code, test coverage, and clear PR descriptions."
-    }
+      "description": "Focused scope, clean code, tests and a description a human can read."
+    },
+    "weightCaption": "Weight in the total score"
   },
   "cta": {
-    "title": "Ready to Analyze Your PRs?",
-    "subtitle": "Paste any public GitHub repository URL and get AI-powered insights in seconds.",
+    "title": "Your PRs are next.",
+    "subtitle": "Paste a public repo. Results in about two minutes, which is a long time to stare at lanes.",
     "inputPlaceholder": "https://github.com/owner/repo or /pull/123",
     "button": "Analyze PR"
   },
   "preview": {
-    "title": "See Your Dashboard in Action",
-    "subtitle": "A preview of the interactive report you'll get — scores, breakdowns, and PR-level insights at a glance."
+    "title": "See what you get",
+    "subtitle": "A real report: honojs/hono, 5 merged PRs, real scores. Nothing staged."
   },
   "loading": {
     "step1": "Fetching pull requests from GitHub",
@@ -90,13 +96,13 @@
     "step3": "AI is analyzing each PR",
     "step4": "Calculating scores and metrics",
     "step5": "Generating your report",
-    "progress": "This usually takes 30–60 seconds",
-    "finalizing": "Almost done — finalizing your report…",
-    "funFact1": "The average PR has 50 lines changed",
-    "funFact2": "Top teams review PRs within 4 hours",
-    "funFact3": "Small PRs get merged 40% faster",
-    "funFact4": "AI-assisted PRs have 15% fewer bugs",
-    "funFact5": "Code review catches 60% of defects"
+    "progress": "About two minutes. Free-tier limits. We like it as little as you do.",
+    "finalizing": "Almost there. Writing the verdict…",
+    "funFact1": "Five PRs, one at a time. Free-tier limits do not do parallel.",
+    "funFact2": "The model sometimes gets it wrong. That is why we measured it.",
+    "funFact3": "Yes, the AI-Leverage score judges how you use AI. We know.",
+    "funFact4": "In the example report, scores run from 61 to 83. Nobody got a 100.",
+    "funFact5": "This app was built with Claude Code. It had opinions."
   },
   "results": {
     "heading": "Results for {id}"
@@ -166,17 +172,20 @@
     "sortAuthorPrCount": "PR count",
     "sortAuthorScore": "Avg score",
     "recommendations": "Recommendations",
-    "recommendationsSubtitle": "AI-generated suggestions to improve your pull request practices.",
+    "recommendationsSubtitle": "What to fix first, according to the model. It means well.",
     "shareResults": "Share results",
     "shareCopied": "Link copied to clipboard",
     "exportJson": "Export JSON",
     "exportJsonSuccess": "Downloaded analysis as JSON",
     "exportBadge": "Export badge",
     "exportBadgeSuccess": "Downloaded PNG badge",
-    "reanalyze": "Re-analyze repository"
+    "reanalyze": "Re-analyze repository",
+    "finishOrder": "Finish order",
+    "scoreLanes": "Score lanes",
+    "winner": "Winner"
   },
   "footer": {
-    "description": "AI-powered GitHub pull request analysis tool.",
+    "description": "Scores GitHub pull requests with an LLM. Takes itself less seriously than its scores.",
     "product": "Product",
     "productLinks": {
       "analyzer": "How it works",
@@ -322,7 +331,7 @@
   },
   "seo": {
     "siteName": "PR Analyzer",
-    "defaultTitle": "PR Analyzer — AI-Powered GitHub Pull Request Reviews",
+    "defaultTitle": "PR Analyzer: AI-Powered GitHub Pull Request Reviews",
     "defaultDescription": "Analyze GitHub pull requests for Impact, AI-Leverage, and Quality. Get instant AI-powered scores, charts, and actionable insights for your team.",
     "home": {
       "title": "AI-Powered GitHub Pull Request Reviews",
@@ -331,7 +340,7 @@
     "results": {
       "title": "Analysis: {repo}",
       "titlePr": "PR #{number} Analysis: {repo}",
-      "description": "AI-powered analysis of pull requests for {repo} — scored on Impact, AI-Leverage, and Quality."
+      "description": "AI-powered analysis of pull requests for {repo}, scored on Impact, AI-Leverage, and Quality."
     }
   }
 }

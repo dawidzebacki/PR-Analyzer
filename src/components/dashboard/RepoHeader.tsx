@@ -29,7 +29,7 @@ export function RepoHeader({
 
   return (
     <motion.header variants={sectionVariants}>
-      <h1 className="font-heading text-[2rem] font-bold leading-[2.375rem] tracking-[-0.0625rem] text-navy lg:text-[3rem] lg:leading-[3.375rem] lg:tracking-[-0.1125rem]">
+      <h1 className="font-heading text-[2rem] font-bold leading-[2.375rem] tracking-[-0.03rem] text-navy lg:text-[3rem] lg:leading-[3.375rem] lg:tracking-[-0.09rem]">
         {repoName}
       </h1>
 
@@ -38,7 +38,7 @@ export function RepoHeader({
           href={repoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 font-medium text-accent-blue transition-colors hover:text-primary"
+          className="inline-flex items-center gap-1.5 font-semibold text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline"
         >
           <ExternalLink className="h-4 w-4" />
           {t("viewOnGithub")}

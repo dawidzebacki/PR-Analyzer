@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { getScoreColor, getScoreClasses } from "@/constants";
+import { getScoreColor } from "@/constants";
 import { AnimatedNumber } from "./AnimatedNumber";
 
 interface ScoreRingProps {
@@ -12,9 +12,9 @@ interface ScoreRingProps {
 }
 
 const sizes = {
-  sm: { dimension: 64, stroke: 5, fontSize: "text-base", labelSize: "text-xs" },
-  md: { dimension: 96, stroke: 6, fontSize: "text-2xl", labelSize: "text-xs" },
-  lg: { dimension: 128, stroke: 8, fontSize: "text-3xl", labelSize: "text-sm" },
+  sm: { dimension: 68, stroke: 8, fontSize: "text-xl", labelSize: "text-xs" },
+  md: { dimension: 96, stroke: 10, fontSize: "text-3xl", labelSize: "text-xs" },
+  lg: { dimension: 128, stroke: 12, fontSize: "text-5xl", labelSize: "text-sm" },
 };
 
 export function ScoreRing({
@@ -30,7 +30,7 @@ export function ScoreRing({
   const center = dimension / 2;
   const colorToken = getScoreColor(score);
   const strokeColor = `var(--color-${colorToken})`;
-  const { text: textColorClass } = getScoreClasses(score);
+  
 
   return (
     <div className="inline-flex flex-col items-center gap-1">
@@ -59,7 +59,7 @@ export function ScoreRing({
               fill="none"
               stroke={strokeColor}
               strokeWidth={stroke}
-              strokeLinecap="round"
+              strokeLinecap="butt"
               strokeDasharray={circumference}
               initial={{ strokeDashoffset: circumference }}
               animate={{ strokeDashoffset: offset }}
@@ -73,7 +73,7 @@ export function ScoreRing({
               fill="none"
               stroke={strokeColor}
               strokeWidth={stroke}
-              strokeLinecap="round"
+              strokeLinecap="butt"
               strokeDasharray={circumference}
               strokeDashoffset={offset}
             />
@@ -83,17 +83,17 @@ export function ScoreRing({
           {animated ? (
             <AnimatedNumber
               value={score}
-              className={`font-bold ${fontSize} ${textColorClass}`}
+              className={`font-led font-black tabular-nums text-navy ${fontSize}`}
             />
           ) : (
-            <span className={`font-bold ${fontSize} ${textColorClass}`}>
+            <span className={`font-led font-black tabular-nums text-navy ${fontSize}`}>
               {score}
             </span>
           )}
         </div>
       </div>
       {label && (
-        <span className={`${labelSize} font-medium text-text-muted`}>
+        <span className={`${labelSize} font-semibold text-navy`}>
           {label}
         </span>
       )}

@@ -2,22 +2,15 @@
 
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  GitPullRequest,
-  Code,
-  Brain,
-  Calculator,
-  Lightbulb,
-  Check,
-} from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Check } from "lucide-react";
 
 const STEPS = [
-  { key: "step1", icon: GitPullRequest },
-  { key: "step2", icon: Code },
-  { key: "step3", icon: Brain },
-  { key: "step4", icon: Calculator },
-  { key: "step5", icon: Lightbulb },
+  { key: "step1" },
+  { key: "step2" },
+  { key: "step3" },
+  { key: "step4" },
+  { key: "step5" },
 ] as const;
 
 const STEP_INTERVAL = 5000;
@@ -57,128 +50,84 @@ export function AnalysisLoading() {
     return () => clearInterval(interval);
   }, []);
 
+  const reduceMotion = useReducedMotion();
+  const currentLabel = t(STEPS[activeStep].key);
+
   return (
-    <div className="flex min-h-[60vh] items-center justify-center px-[18px]">
-      <div className="w-full max-w-lg">
-        {/* Progress bar */}
-        <div className="mb-10 h-1.5 w-full overflow-hidden rounded-full bg-border">
-          <motion.div
-            className="h-full rounded-full bg-primary"
-            initial={{ width: "0%" }}
-            animate={{ width: `${((activeStep + 1) / STEPS.length) * 100}%` }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-          />
-        </div>
+    <div className="flex min-h-[60vh] items-center justify-center px-[18px] py-12">
+      <div className="w-full max-w-xl rounded-2xl bg-board p-5 shadow-xl shadow-board/30 ring-1 ring-white/10 sm:p-8">
+        <p
+          role="status"
+          aria-live="polite"
+          className="font-heading text-2xl font-extrabold leading-8 text-white sm:text-3xl sm:leading-9"
+        >
+          {currentLabel}
+        </p>
 
-        {/* Steps */}
-        <div className="space-y-4">
-          {STEPS.map((step, index) => {
-            const Icon = step.icon;
-            const isActive = index === activeStep;
-            const isCompleted = index < activeStep;
-
+        {/* Lanes */}
+        <ol className="mt-6 flex flex-col gap-2.5" aria-hidden>
+          {STEPS.map((step, laneIndex) => {
+            const stage = ((activeStep + 1) / STEPS.length) * 100;
+            const width = Math.max(8, Math.min(100, stage - laneIndex * 7));
             return (
-              <motion.div
+              <li
                 key={step.key}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1, duration: 0.4 }}
-                className={`flex items-center gap-4 rounded-xl px-5 py-4 transition-colors duration-300 ${
-                  isActive
-                    ? "bg-surface shadow-sm ring-1 ring-border"
-                    : isCompleted
-                      ? "bg-transparent"
-                      : "bg-transparent opacity-40"
-                }`}
+                className="relative flex h-10 items-center overflow-hidden rounded-lg bg-white/[0.07]"
               >
-                {/* Icon / Checkmark */}
-                <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
-                    isCompleted
-                      ? "bg-accent-green/10 text-accent-green"
-                      : isActive
-                        ? "bg-primary/10 text-primary"
-                        : "bg-border text-text-muted"
-                  }`}
-                >
-                  <AnimatePresence mode="wait">
-                    {isCompleted ? (
-                      <motion.div
-                        key="check"
-                        initial={{ scale: 0, rotate: -90 }}
-                        animate={{ scale: 1, rotate: 0 }}
-                        exit={{ scale: 0 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <Check className="h-5 w-5" />
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        key="icon"
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        exit={{ scale: 0 }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-                {/* Label */}
-                <span
-                  className={`text-base font-medium transition-colors duration-300 ${
-                    isCompleted
-                      ? "text-accent-green"
-                      : isActive
-                        ? "text-navy"
-                        : "text-text-muted"
-                  }`}
-                >
-                  {t(step.key)}
+                <motion.div
+                  className="absolute inset-y-0 left-0 rounded-lg bg-water/70"
+                  initial={{ width: "0%" }}
+                  animate={{ width: `${width}%` }}
+                  transition={{ duration: reduceMotion ? 0 : 1.2, ease: [0.22, 1, 0.36, 1] }}
+                />
+                <span className="relative z-10 flex h-full w-10 items-center justify-center bg-white/15 text-sm font-bold text-white">
+                  {laneIndex + 1}
                 </span>
-
-                {/* Active spinner */}
-                {isActive && (
-                  <motion.div
-                    className="ml-auto h-4 w-4 rounded-full border-2 border-primary border-t-transparent"
-                    animate={{ rotate: 360 }}
-                    transition={{
-                      repeat: Infinity,
-                      duration: 1,
-                      ease: "linear",
-                    }}
-                  />
-                )}
-              </motion.div>
+              </li>
             );
           })}
-        </div>
+        </ol>
 
-        {/* Progress hint */}
-        <div className="mt-8 flex items-center justify-center gap-2 text-sm text-text-muted">
-          {isFinalizing && (
-            <motion.span
-              className="h-3 w-3 rounded-full border-2 border-primary border-t-transparent"
-              animate={{ rotate: 360 }}
-              transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-              aria-hidden
-            />
-          )}
-          <p>{isFinalizing ? t("finalizing") : t("progress")}</p>
-        </div>
+        {/* Stage dots */}
+        <ul className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+          {STEPS.map((step, index) => {
+            const isCompleted = index < activeStep;
+            const isActive = index === activeStep;
+            return (
+              <li
+                key={step.key}
+                className={`flex items-center gap-1.5 ${
+                  isActive ? "font-semibold text-led" : isCompleted ? "text-white/90" : "text-white/60"
+                }`}
+              >
+                {isCompleted ? (
+                  <Check className="h-4 w-4" aria-hidden />
+                ) : (
+                  <span
+                    aria-hidden
+                    className={`h-2 w-2 rounded-full ${isActive ? "bg-led" : "bg-white/40"}`}
+                  />
+                )}
+                <span className="sr-only">{t(step.key)}</span>
+                <span aria-hidden>{index + 1}/{STEPS.length}</span>
+              </li>
+            );
+          })}
+        </ul>
 
-        {/* Fun fact */}
-        <div className="mt-4 flex justify-center">
+        <p className="mt-6 text-sm text-white/85">
+          {isFinalizing ? t("finalizing") : t("progress")}
+        </p>
+
+        <div className="mt-3 min-h-10">
           <AnimatePresence mode="wait">
             <motion.p
               key={funFactIndex}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.4 }}
-              className="text-center text-sm italic text-text-secondary"
+              transition={{ duration: reduceMotion ? 0 : 0.4 }}
+              className="text-sm text-white/70"
             >
               {t(FUN_FACT_KEYS[funFactIndex])}
             </motion.p>

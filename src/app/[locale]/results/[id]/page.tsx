@@ -97,7 +97,7 @@ export default function ResultsPage({ params }: ResultsPageProps) {
             <FailedPRs failedPRs={data.failedPRs} repoUrl={data.repoUrl} />
           )}
 
-          <TotalScore score={data.totalScore} />
+          <TotalScore score={data.totalScore} scores={data.scores} prs={data.prs} />
 
           <ScoreBreakdown scores={data.scores} />
 

@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 
 interface ButtonProps {
   children: React.ReactNode;
-  variant?: "primary" | "secondary" | "ghost";
+  variant?: "primary" | "secondary" | "ghost" | "accent";
   size?: "sm" | "md" | "lg";
   disabled?: boolean;
   loading?: boolean;
@@ -31,6 +31,8 @@ export function Button({
   const variants = {
     primary:
       "bg-primary text-white hover:bg-primary-hover disabled:bg-btn-disabled-bg disabled:text-btn-disabled-text disabled:cursor-not-allowed",
+    accent:
+      "bg-led text-board font-bold hover:bg-white active:translate-y-px disabled:bg-btn-disabled-bg disabled:text-btn-disabled-text disabled:cursor-not-allowed",
     secondary:
       "bg-transparent text-navy border border-navy hover:text-primary hover:border-primary disabled:border-btn-disabled-bg disabled:text-btn-disabled-text disabled:cursor-not-allowed",
     ghost:
