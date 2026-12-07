@@ -59,4 +59,4 @@ Will be distilled into README sections (Design Decisions, AI Usage, What I'd Do 
 ## Ideas for Later
 
 <!-- Things you'd add in a next sprint -->
-- feat/pool-results-board: Compare two repos side by side (needs a second analysis path in the backend); `build-storybook` fails without a `public/` directory
+- feat/pool-results-board: Compare two repos side by side (needs a second analysis path in the backend); `build-storybook` fails without a `public/` directory- feat/pool-results-board: Vercel build failed with "Can't resolve @vercel/turbopack-next/internal/font/google/font" (local build fine) — bumping next 16.2.3 → 16.2.12 fixed it
