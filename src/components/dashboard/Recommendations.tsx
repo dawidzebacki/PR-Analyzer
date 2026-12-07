@@ -29,7 +29,7 @@ export function Recommendations({ recommendations }: RecommendationsProps) {
       <div className="space-y-2">
         <h2
           id="recommendations-heading"
-          className="font-heading text-[1.5rem] font-bold leading-[1.875rem] tracking-[-0.0625rem] text-navy lg:text-[2rem] lg:leading-[2.375rem]"
+          className="font-heading text-[1.5rem] font-bold leading-[1.875rem] tracking-[-0.03rem] text-navy lg:text-[2rem] lg:leading-[2.375rem]"
         >
           {t("recommendations")}
         </h2>
@@ -49,9 +49,9 @@ export function Recommendations({ recommendations }: RecommendationsProps) {
             <motion.div
               key={`${index}-${recommendation.slice(0, 24)}`}
               variants={itemVariants}
-              className="flex gap-4 rounded-xl border border-accent-green/20 bg-accent-green/5 p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+              className="flex gap-4 rounded-2xl bg-surface p-6 shadow-md shadow-pool/10 ring-1 ring-border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-green/15 text-accent-green">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-pool text-white">
                 <Icon className="h-5 w-5" />
               </div>
               <p className="flex-1 text-[0.9375rem] leading-[1.5rem] text-navy">

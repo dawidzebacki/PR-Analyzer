@@ -7,7 +7,7 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["primary", "secondary", "ghost"],
+      options: ["primary", "secondary", "ghost", "accent"],
     },
     size: {
       control: "select",
@@ -32,6 +32,19 @@ export const Secondary: Story = {
   args: {
     variant: "secondary",
   },
+};
+
+export const Accent: Story = {
+  args: {
+    variant: "accent",
+  },
+  decorators: [
+    (Story) => (
+      <div className="bg-pool p-8">
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 export const Ghost: Story = {

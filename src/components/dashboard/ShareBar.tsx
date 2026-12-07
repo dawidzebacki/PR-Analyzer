@@ -61,10 +61,10 @@ export function ShareBar({ analysis }: ShareBarProps) {
   }
 
   return (
-    <div className="sticky top-[66px] z-30 border-b border-border bg-surface/90 py-3 backdrop-blur-md lg:top-[100px]">
+    <div className="sticky top-[66px] z-30 border-b border-border bg-surface/90 py-3 backdrop-blur-md lg:top-[76px]">
       <Container>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
-          <Button variant="secondary" size="sm" onClick={handleShare}>
+          <Button variant="primary" size="sm" onClick={handleShare}>
             <Share2 className="mr-2 h-4 w-4" aria-hidden />
             {t("shareResults")}
           </Button>
@@ -98,7 +98,7 @@ function buildFileName(analysis: RepoAnalysis, ext: "json" | "png"): string {
   return `${base}${suffix}-pr-analyzer.${ext}`;
 }
 
-function renderBadgeBlob(analysis: RepoAnalysis): Promise<Blob | null> {
+async function renderBadgeBlob(analysis: RepoAnalysis): Promise<Blob | null> {
   const WIDTH = 600;
   const HEIGHT = 300;
   const DPR =
@@ -106,81 +106,92 @@ function renderBadgeBlob(analysis: RepoAnalysis): Promise<Blob | null> {
       ? Math.min(window.devicePixelRatio, 2)
       : 1;
 
+  // Same dot-matrix face as the UI digits; falls back to Inter if it fails to load.
+  const ledFamily =
+    getComputedStyle(document.documentElement)
+      .getPropertyValue("--font-doto")
+      .trim() || "Inter";
+  try {
+    await Promise.all([
+      document.fonts.load(`900 96px ${ledFamily}`),
+      document.fonts.load(`900 22px ${ledFamily}`),
+    ]);
+  } catch {
+    // Canvas still draws with the fallback face.
+  }
+
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH * DPR;
   canvas.height = HEIGHT * DPR;
   const ctx = canvas.getContext("2d");
-  if (!ctx) return Promise.resolve(null);
+  if (!ctx) return null;
   ctx.scale(DPR, DPR);
 
-  // Background gradient (light blue → white)
-  const bgGradient = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
-  bgGradient.addColorStop(0, "#EFF6FA");
-  bgGradient.addColorStop(1, "#FFFFFF");
-  ctx.fillStyle = bgGradient;
-  drawRoundedRect(ctx, 0, 0, WIDTH, HEIGHT, 16);
+  // Pool results board: dark board, LED digits, water lanes
+  ctx.fillStyle = "#06153A";
+  drawRoundedRect(ctx, 0, 0, WIDTH, HEIGHT, 20);
   ctx.fill();
 
-  // Border
-  ctx.strokeStyle = "#E8ECFC";
-  ctx.lineWidth = 2;
-  drawRoundedRect(ctx, 1, 1, WIDTH - 2, HEIGHT - 2, 16);
-  ctx.stroke();
-
-  // Eyebrow: "PR ANALYZER"
-  ctx.fillStyle = "#4E43E1";
-  ctx.font = "600 14px Inter, system-ui, sans-serif";
+  ctx.fillStyle = "#FFC21A";
+  ctx.font = "700 14px Inter, system-ui, sans-serif";
   ctx.textBaseline = "top";
-  ctx.fillText("PR ANALYZER", 32, 32);
+  ctx.fillText("PR ANALYZER", 32, 30);
 
-  // Title
   const isSinglePR = analysis.prs.length === 1;
   const title = isSinglePR
     ? `PR #${analysis.prs[0].number}`
     : analysis.repoName;
-  ctx.fillStyle = "#1D253B";
-  ctx.font = "700 28px 'PT Serif', Georgia, serif";
-  ctx.fillText(truncate(ctx, title, WIDTH - 64), 32, 58);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "800 28px Inter, system-ui, sans-serif";
+  ctx.fillText(truncate(ctx, title, WIDTH - 64), 32, 56);
 
-  // Big score
   const score = Math.round(analysis.totalScore);
-  ctx.fillStyle = scoreColor(score);
-  ctx.font = "700 84px 'PT Serif', Georgia, serif";
+  ctx.fillStyle = "#FFC21A";
+  ctx.font = `900 96px ${ledFamily}, Inter, system-ui, sans-serif`;
   ctx.textBaseline = "alphabetic";
-  ctx.fillText(`${score}`, 32, 190);
+  ctx.fillText(`${score}`, 32, 200);
   const bigWidth = ctx.measureText(`${score}`).width;
 
-  // "/ 100" suffix
-  ctx.fillStyle = "#6B6F85";
-  ctx.font = "500 28px Inter, system-ui, sans-serif";
-  ctx.fillText("/ 100", 32 + bigWidth + 8, 175);
+  ctx.fillStyle = "rgba(255,255,255,0.7)";
+  ctx.font = "600 26px Inter, system-ui, sans-serif";
+  ctx.fillText("/ 100", 32 + bigWidth + 10, 200);
 
-  // Dimension mini-scores on the right
   const dims: Array<{ label: string; value: number }> = [
     { label: "Impact", value: Math.round(analysis.scores.impact) },
     { label: "AI Leverage", value: Math.round(analysis.scores.aiLeverage) },
     { label: "Quality", value: Math.round(analysis.scores.quality) },
   ];
 
-  const colX = 340;
-  let colY = 110;
+  // Three lanes on the right
+  const laneX = 330;
+  const laneW = 238;
+  let laneY = 108;
   for (const dim of dims) {
-    ctx.fillStyle = "#6B6F85";
-    ctx.font = "500 13px Inter, system-ui, sans-serif";
-    ctx.textBaseline = "top";
-    ctx.fillText(dim.label.toUpperCase(), colX, colY);
+    ctx.fillStyle = "rgba(255,255,255,0.1)";
+    drawRoundedRect(ctx, laneX, laneY, laneW, 44, 8);
+    ctx.fill();
+    ctx.fillStyle = "rgba(18,181,229,0.75)";
+    drawRoundedRect(ctx, laneX, laneY, Math.max(16, (laneW * dim.value) / 100), 44, 8);
+    ctx.fill();
 
-    ctx.fillStyle = scoreColor(dim.value);
-    ctx.font = "700 24px Inter, system-ui, sans-serif";
-    ctx.fillText(`${dim.value}`, colX, colY + 18);
-    const dimBig = ctx.measureText(`${dim.value}`).width;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "700 14px Inter, system-ui, sans-serif";
+    ctx.textBaseline = "middle";
+    ctx.fillText(dim.label, laneX + 12, laneY + 22);
 
-    ctx.fillStyle = "#6B6F85";
-    ctx.font = "500 14px Inter, system-ui, sans-serif";
-    ctx.fillText("/100", colX + dimBig + 4, colY + 27);
+    ctx.fillStyle = "#FFC21A";
+    ctx.font = `900 22px ${ledFamily}, Inter, system-ui, sans-serif`;
+    ctx.textAlign = "right";
+    ctx.fillText(`${dim.value}`, laneX + laneW - 12, laneY + 22);
+    ctx.textAlign = "left";
 
-    colY += 54;
+    laneY += 54;
   }
+
+  ctx.fillStyle = "rgba(255,255,255,0.6)";
+  ctx.font = "500 12px Inter, system-ui, sans-serif";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText("Impact · AI-Leverage · Quality", 32, HEIGHT - 28);
 
   return new Promise((resolve) => {
     canvas.toBlob((blob) => resolve(blob), "image/png");
@@ -217,8 +228,3 @@ function truncate(
   return `${truncated}…`;
 }
 
-function scoreColor(score: number): string {
-  if (score < 40) return "#E04E6A";
-  if (score < 70) return "#E8A93C";
-  return "#35BA80";
-}

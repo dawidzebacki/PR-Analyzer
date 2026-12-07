@@ -25,7 +25,7 @@ const LEGAL_LINKS: FooterLink[] = [
 ];
 
 const linkClass =
-  "text-sm font-medium text-navy transition-colors duration-300 hover:text-primary cursor-pointer";
+  "text-sm font-medium text-white/85 transition-colors duration-300 hover:text-led cursor-pointer";
 
 function FooterLinkItem({ link, label }: { link: FooterLink; label: string }) {
   if (link.external) {
@@ -63,7 +63,11 @@ export function Footer() {
   }
 
   return (
-    <footer className="border-t border-border bg-surface">
+    <footer className="bg-board text-white">
+      <div
+        aria-hidden
+        className="h-2 bg-[repeating-linear-gradient(90deg,var(--color-coral)_0,var(--color-coral)_24px,#fff_24px,#fff_48px)]"
+      />
       <div className="mx-auto max-w-[1110px] px-[18px] py-12 lg:py-16">
         {/* Main grid */}
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
@@ -79,19 +83,19 @@ export function Footer() {
                 }
               }}
             >
-              <GitBranch className="h-6 w-6 text-primary" />
-              <span className="text-lg font-semibold text-navy">
+              <GitBranch className="h-6 w-6 text-led" />
+              <span className="font-heading text-lg font-extrabold text-white">
                 {tCommon("appName")}
               </span>
             </Link>
-            <p className="max-w-sm text-sm leading-relaxed text-text-muted">
+            <p className="max-w-sm text-sm leading-relaxed text-white/75">
               {t("description")}
             </p>
           </div>
 
           {/* Product links */}
           <div>
-            <h4 className="mb-4 text-sm font-semibold text-navy">
+            <h4 className="mb-4 text-sm font-bold text-led">
               {t("product")}
             </h4>
             <ul className="flex flex-col gap-3">
@@ -108,7 +112,7 @@ export function Footer() {
 
           {/* Legal links */}
           <div>
-            <h4 className="mb-4 text-sm font-semibold text-navy">
+            <h4 className="mb-4 text-sm font-bold text-led">
               {t("links")}
             </h4>
             <ul className="flex flex-col gap-3">
@@ -125,9 +129,9 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 md:flex-row">
-          <p className="text-sm text-text-muted">{t("copyright")}</p>
-          <LocaleSwitcher className="flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors duration-300 hover:text-primary cursor-pointer" />
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-8 md:flex-row">
+          <p className="text-sm text-white/70">{t("copyright")}</p>
+          <LocaleSwitcher className="flex items-center gap-1.5 text-sm font-medium text-white/80 transition-colors duration-300 hover:text-led cursor-pointer" />
         </div>
       </div>
     </footer>

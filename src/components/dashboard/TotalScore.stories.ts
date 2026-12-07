@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { TotalScore } from "./TotalScore";
+import exampleReport from "@/data/exampleReport.json";
+import type { RepoAnalysis } from "@/types/scoring";
+
+const report = exampleReport as RepoAnalysis;
 
 const meta = {
   title: "Dashboard/TotalScore",
@@ -8,7 +12,9 @@ const meta = {
     layout: "padded",
   },
   args: {
-    score: 78,
+    score: report.totalScore,
+    scores: report.scores,
+    prs: report.prs,
   },
 } satisfies Meta<typeof TotalScore>;
 
@@ -38,5 +44,11 @@ export const NeedsImprovement: Story = {
 export const Critical: Story = {
   args: {
     score: 25,
+  },
+};
+
+export const SinglePR: Story = {
+  args: {
+    prs: report.prs.slice(0, 1),
   },
 };

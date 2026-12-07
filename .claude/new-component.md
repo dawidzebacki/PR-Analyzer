@@ -4,7 +4,7 @@ Component name/description: $ARGUMENTS
 
 Rules:
 1. Read CLAUDE.md — sections "Code Conventions" and "Design System"
-2. Read DESIGN-REFERENCE.md for visual style guidance
+2. Read DESIGN.md for visual style guidance
 3. Place file in the correct directory (ui/, landing/, dashboard/, shared/)
 4. TypeScript with explicit props interface
 5. Add "use client" if the component uses hooks or event handlers

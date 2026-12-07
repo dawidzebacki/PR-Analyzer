@@ -16,7 +16,6 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
-import { getScoreClasses } from "@/constants";
 import type { AuthorStats, PRAnalysis, PRScore } from "@/types/scoring";
 
 interface AuthorCardProps {
@@ -67,7 +66,6 @@ export function AuthorCard({ stats, prs, repoAvg }: AuthorCardProps) {
   const initial = stats.author.charAt(0).toUpperCase();
   const avatarClass = pickAvatarColor(stats.author);
   const stateCounts = countStates(authorPrs);
-  const { text: totalTextClass } = getScoreClasses(stats.avgScores.total);
 
   const chartData = [
     {
@@ -112,10 +110,9 @@ export function AuthorCard({ stats, prs, repoAvg }: AuthorCardProps) {
           <span className="text-xs font-medium text-text-muted">
             {t("avgScore")}
           </span>
-          <AnimatedNumber
-            value={stats.avgScores.total}
-            className={`font-heading text-2xl font-bold ${totalTextClass}`}
-          />
+          <span className="inline-flex min-w-14 items-center justify-center rounded-lg bg-board px-3 py-1 font-led text-2xl font-black leading-none text-led tabular-nums">
+            <AnimatedNumber value={stats.avgScores.total} />
+          </span>
         </div>
       </div>
 

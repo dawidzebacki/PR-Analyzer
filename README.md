@@ -259,7 +259,7 @@ Distilled from `NOTES.md`:
 - **Cache key includes scope variant** — `repoUrl + scope + typeFilter` so two analyses with different scopes don't clobber each other in the in-memory `Map`.
 - **Share URL only encodes `?repo=`** — scope/typeFilter aren't persisted; on cache miss the user re-picks via the dialog. Simpler URL, no stale-scope foot-guns.
 - **PNG badge canvas uses hex literals** — canvas has no Tailwind; values were copied from the `CLAUDE.md` token table to keep them in sync.
-- **passport-photo.online style adaptation** — adopted the indigo/purple CTA, PT Serif headings, Inter body, light blue tinted backgrounds. Darkened `text-muted` from `#8C8FA3` → `#6B6F85` because the original failed WCAG AA contrast (2.94:1) on the `#EFF6FA` background.
+- **passport-photo.online style adaptation (first version, since replaced by the pool results-board system)** — adopted the indigo/purple CTA, PT Serif headings, Inter body, light blue tinted backgrounds. Darkened `text-muted` from `#8C8FA3` → `#6B6F85` because the original failed WCAG AA contrast (2.94:1) on the `#EFF6FA` background.
 - **Tailwind v4 `@theme` only, no `tailwind.config.ts`** — all design tokens live in `globals.css`, so the source of truth is one file.
 - **`.gitattributes` with `eol=lf`** — fixes CRLF warnings on Windows when `core.autocrlf=true` is global.
 
@@ -320,4 +320,4 @@ Scope decisions I made on purpose, and why.
 - **Built with Claude Code, in small PRs.** Branch per feature, `[ai]`-tagged commits, self-review through the custom `/review` and `/create-pr` slash commands. The project is a working sample of the AI-assisted workflow it scores other people's PRs against.
 - **Model choice followed concrete constraints.** The LLM changed twice (Claude → Gemini → Groq), each time because of a constraint: free-tier access first, then inference latency. A small adapter interface (`src/lib/llm`) keeps each swap contained, and the default provider is still selectable with `LLM_PROVIDER`. A first, partial comparison of Groq and Gemini is in the Evaluation section; Claude is not measured.
 - **5 PRs per analysis, deliberately.** Fewer PRs keep prompts within free-tier token limits, keep the response quality higher and the cost predictable. Single-PR mode covers the deep-dive case that a higher limit would otherwise be chasing.
-- **Design adapted from passport-photo.online.** I took its style (indigo CTA, PT Serif headings, Inter body, light blue tints) and adapted it to a developer-tool look. The biggest deviation is a darker `text-muted` for WCAG AA contrast: accessible contrast matters more to me than visual fidelity.
+- **Pool results-board design.** The first version borrowed the passport-photo.online look; it was replaced with an own system (cobalt pool, LED score digits, ranked lanes, see `DESIGN.md`) so the analysis reads as a race and the result as a board. Contrast stays at WCAG AA: accessible contrast matters more to me than visual style.

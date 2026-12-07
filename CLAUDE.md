@@ -2,7 +2,7 @@
 
 ## About
 Tool for analyzing GitHub pull requests. Scores PRs on Impact, AI-Leverage, and Quality.
-Landing page style based on passport-photo.online (indigo/purple CTA, PT Serif headings, Inter body, light blue-tinted backgrounds).
+Visual style: swimming-pool results board (cobalt pool, LED-amber score digits, dark boards, lanes). Bricolage Grotesque headings, Inter body, Doto for score digits. See `DESIGN.md`.
 
 ## Workflow
 - Before every commit: run `.claude/review.md` (review all changed files + run lint/tsc/build), report results, wait for user approval
@@ -64,7 +64,7 @@ Landing page style based on passport-photo.online (indigo/purple CTA, PT Serif h
 - NEVER force push to main
 
 ## Design System
-Style based on passport-photo.online. Before building or styling UI, use the `design-system` skill (tokens, fonts, typography, layout, buttons, animations) and `DESIGN-REFERENCE.md`.
+Before building or styling UI, read `DESIGN.md` and use the `design-system` skill. Product truth is in `PRODUCT.md`.
 
 ## Scoring Model
 

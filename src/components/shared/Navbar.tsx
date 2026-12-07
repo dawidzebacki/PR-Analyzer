@@ -53,11 +53,11 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 bg-surface transition-shadow duration-300 ${
-        isScrolled ? "shadow-[0_1px_0_0_var(--color-border)]" : ""
+      className={`sticky top-0 z-50 bg-board text-white transition-shadow duration-300 ${
+        isScrolled ? "shadow-lg shadow-board/30" : ""
       }`}
     >
-      <nav className="mx-auto flex h-[66px] max-w-[1440px] items-center justify-between px-[18px] lg:h-[100px] lg:px-8">
+      <nav className="mx-auto flex h-[66px] max-w-[1440px] items-center justify-between px-[18px] lg:h-[76px] lg:px-8">
         {/* Logo */}
         <Link
           href="/"
@@ -69,8 +69,8 @@ export function Navbar() {
             }
           }}
         >
-          <GitBranch className="h-6 w-6 text-primary" />
-          <span className="text-lg font-semibold text-navy">
+          <GitBranch className="h-6 w-6 text-led" />
+          <span className="font-heading text-lg font-extrabold text-white">
             {tCommon("appName")}
           </span>
         </Link>
@@ -81,7 +81,7 @@ export function Navbar() {
             <a
               key={key}
               href={`#${key}`}
-              className="text-base font-semibold leading-[22px] text-navy transition-colors duration-300 hover:text-primary"
+              className="text-base font-semibold leading-[22px] text-white/90 transition-colors duration-300 hover:text-led"
             >
               {t(key)}
             </a>
@@ -90,7 +90,7 @@ export function Navbar() {
             href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-base font-semibold leading-[22px] text-navy transition-colors duration-300 hover:text-primary"
+            className="text-base font-semibold leading-[22px] text-white/90 transition-colors duration-300 hover:text-led"
           >
             {t("github")}
           </a>
@@ -100,7 +100,7 @@ export function Navbar() {
             href={pathname}
             locale={otherLocale}
             onClick={() => scrollToHero()}
-            className="flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors duration-300 hover:text-primary"
+            className="flex items-center gap-1.5 text-sm font-medium text-white/80 transition-colors duration-300 hover:text-led"
           >
             <Globe className="h-4 w-4" />
             {tLang(otherLocale)}
@@ -114,7 +114,7 @@ export function Navbar() {
             className={isScrolled ? "" : "pointer-events-none"}
           >
             <Button
-              variant="primary"
+              variant="accent"
               size="sm"
               onClick={() => scrollToHero()}
             >
@@ -131,9 +131,9 @@ export function Navbar() {
           aria-label={isMobileMenuOpen ? t("closeMenu") : t("openMenu")}
         >
           {isMobileMenuOpen ? (
-            <X className="h-6 w-6 text-navy" />
+            <X className="h-6 w-6 text-white" />
           ) : (
-            <Menu className="h-6 w-6 text-navy" />
+            <Menu className="h-6 w-6 text-white" />
           )}
         </button>
       </nav>
@@ -146,7 +146,7 @@ export function Navbar() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "tween", duration: 0.3, ease: "easeOut" }}
-            className="fixed inset-0 top-[66px] z-40 bg-surface lg:hidden"
+            className="fixed inset-0 top-[66px] z-40 bg-board lg:hidden"
           >
             <div className="flex flex-col gap-6 px-[18px] pt-8">
               {ANCHOR_LINKS.map((key) => (
@@ -154,7 +154,7 @@ export function Navbar() {
                   key={key}
                   href={`#${key}`}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="text-lg font-semibold text-navy transition-colors duration-300 hover:text-primary"
+                  className="text-lg font-semibold text-white transition-colors duration-300 hover:text-led"
                 >
                   {t(key)}
                 </a>
@@ -164,7 +164,7 @@ export function Navbar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="text-lg font-semibold text-navy transition-colors duration-300 hover:text-primary"
+                className="text-lg font-semibold text-white transition-colors duration-300 hover:text-led"
               >
                 {t("github")}
               </a>
@@ -172,7 +172,7 @@ export function Navbar() {
               <Link
                 href={pathname}
                 locale={otherLocale}
-                className="flex items-center gap-1.5 text-base font-medium text-text-secondary transition-colors duration-300 hover:text-primary"
+                className="flex items-center gap-1.5 text-base font-medium text-white/80 transition-colors duration-300 hover:text-led"
                 onClick={() => {
                   setIsMobileMenuOpen(false);
                   scrollToHero();
@@ -183,7 +183,7 @@ export function Navbar() {
               </Link>
 
               <Button
-                variant="primary"
+                variant="accent"
                 size="lg"
                 className="mt-2 w-full"
                 onClick={() => {

@@ -45,7 +45,7 @@ export default async function TermsPage({
   return (
     <Container className="py-12 lg:py-16">
       <article className="mx-auto max-w-3xl">
-        <h1 className="font-heading text-[2rem] font-bold leading-[2.375rem] tracking-[-0.0625rem] text-navy lg:text-[3rem] lg:leading-[3.375rem] lg:tracking-[-0.1125rem]">
+        <h1 className="font-heading text-[2rem] font-bold leading-[2.375rem] tracking-[-0.03rem] text-navy lg:text-[3rem] lg:leading-[3.375rem] lg:tracking-[-0.09rem]">
           {t("title")}
         </h1>
         <p className="mt-4 text-sm text-text-muted">{t("lastUpdated")}</p>
@@ -55,7 +55,7 @@ export default async function TermsPage({
         <div className="mt-10 space-y-8">
           {sectionKeys.map((key) => (
             <section key={key} className="space-y-3">
-              <h2 className="font-heading text-[1.5rem] font-bold leading-[1.875rem] tracking-[-0.0625rem] text-navy">
+              <h2 className="font-heading text-[1.5rem] font-bold leading-[1.875rem] tracking-[-0.03rem] text-navy">
                 {t(`sections.${key}.heading`)}
               </h2>
               <p className="text-base leading-7 text-text">

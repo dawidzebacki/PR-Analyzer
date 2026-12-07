@@ -85,7 +85,7 @@ export function PRList({ prs, repoUrl }: PRListProps) {
     >
       <h2
         id="pr-list-heading"
-        className="font-heading text-[1.5rem] font-bold leading-[1.875rem] tracking-[-0.0625rem] text-navy lg:text-[2rem] lg:leading-[2.375rem]"
+        className="font-heading text-[1.5rem] font-bold leading-[1.875rem] tracking-[-0.03rem] text-navy lg:text-[2rem] lg:leading-[2.375rem]"
       >
         {t(prs.length === 1 ? "pullRequest" : "pullRequests")}
       </h2>

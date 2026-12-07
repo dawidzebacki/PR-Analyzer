@@ -4,8 +4,8 @@ import { Meta, ColorPalette, ColorItem, Typeset } from '@storybook/addon-docs/bl
 
 # PR Analyzer Design System
 
-Design tokens and visual language based on passport-photo.online.
-Fonts: **PT Serif** (headings) + **Inter** (body/UI).
+Pool results-board style: cobalt pool, LED-amber score digits, dark boards, ranked lanes. Source of truth: `DESIGN.md` and `src/app/globals.css`.
+Fonts: **Bricolage Grotesque** (headings), **Inter** (body/UI), **Doto** (LED score digits).
 
 ---
 
@@ -14,87 +14,81 @@ Fonts: **PT Serif** (headings) + **Inter** (body/UI).
 ### Brand
 
 <ColorPalette>
-  <ColorItem title="Primary" subtitle="#4E43E1 — CTA buttons, links" colors={['#4E43E1']} />
-  <ColorItem title="Primary Hover" subtitle="#3B2FA0 — Button hover" colors={['#3B2FA0']} />
-  <ColorItem title="Navy" subtitle="#1D253B — Headings, navbar, footer text" colors={['#1D253B']} />
-  <ColorItem title="Black" subtitle="#000000 — Some headings" colors={['#000000']} />
+  <ColorItem title="Pool / Primary" subtitle="#1348D6: hero field, card headers, primary button" colors={['#1348D6']} />
+  <ColorItem title="Primary Hover" subtitle="#0C34A6: button hover" colors={['#0C34A6']} />
+  <ColorItem title="Navy" subtitle="#0A1F4D: headings and text" colors={['#0A1F4D']} />
+  <ColorItem title="Board" subtitle="#06153A: navbar, footer, score boards" colors={['#06153A']} />
 </ColorPalette>
 
 ### Accents
 
 <ColorPalette>
-  <ColorItem title="Accent Green" subtitle="#35BA80 — Success, Trustpilot" colors={['#35BA80']} />
-  <ColorItem title="Accent Blue" subtitle="#0070F3 — Links" colors={['#0070F3']} />
+  <ColorItem title="LED" subtitle="#FFC21A: score digits, accent button, winner lane" colors={['#FFC21A']} />
+  <ColorItem title="Water" subtitle="#12B5E5: lane fills (accent only, never text on light)" colors={['#12B5E5']} />
+  <ColorItem title="Water Soft" subtitle="#DDF1FB: light section band" colors={['#DDF1FB']} />
+  <ColorItem title="Coral" subtitle="#FF5A4E: lane-rope floats, swimmer caps" colors={['#FF5A4E']} />
 </ColorPalette>
 
 ### Backgrounds & Surfaces
 
 <ColorPalette>
-  <ColorItem title="Background" subtitle="#EFF6FA — Page background, light blue tint" colors={['#EFF6FA']} />
-  <ColorItem title="Surface" subtitle="#FFFFFF — Cards, navbar, footer" colors={['#FFFFFF']} />
-  <ColorItem title="Border" subtitle="#E8ECFC — Separators, input borders" colors={['#E8ECFC']} />
+  <ColorItem title="Background" subtitle="#EEF8FF: page" colors={['#EEF8FF']} />
+  <ColorItem title="Surface" subtitle="#FFFFFF: cards" colors={['#FFFFFF']} />
+  <ColorItem title="Border" subtitle="#D3E8F6: dividers, rings" colors={['#D3E8F6']} />
 </ColorPalette>
 
 ### Text
 
 <ColorPalette>
-  <ColorItem title="Text" subtitle="#1D253B — Primary body text" colors={['#1D253B']} />
-  <ColorItem title="Text Muted" subtitle="#8C8FA3 — Secondary descriptions" colors={['#8C8FA3']} />
-  <ColorItem title="Text Secondary" subtitle="#5C6370 — Inactive tabs, less prominent" colors={['#5C6370']} />
+  <ColorItem title="Text" subtitle="#0A1F4D: primary text" colors={['#0A1F4D']} />
+  <ColorItem title="Text Muted" subtitle="#4A6182: secondary text (AA on background)" colors={['#4A6182']} />
+  <ColorItem title="Text Secondary" subtitle="#3F5679: less prominent text" colors={['#3F5679']} />
 </ColorPalette>
 
 ### Score Colors
 
 <ColorPalette>
-  <ColorItem title="Score Red" subtitle="#E04E6A — Low scores (0-39)" colors={['#E04E6A']} />
-  <ColorItem title="Score Yellow" subtitle="#F5A623 — Medium scores (40-69)" colors={['#F5A623']} />
-  <ColorItem title="Score Green" subtitle="#35BA80 — High scores (70-100)" colors={['#35BA80']} />
+  <ColorItem title="Score Red" subtitle="#D63A56: 0-39" colors={['#D63A56']} />
+  <ColorItem title="Score Yellow" subtitle="#E59A0A: 40-69" colors={['#E59A0A']} />
+  <ColorItem title="Score Green" subtitle="#0E9F73: 70-100" colors={['#0E9F73']} />
 </ColorPalette>
 
-### Error States
+### Error and Disabled
 
 <ColorPalette>
-  <ColorItem title="Error" subtitle="#E04E6A — Error text and borders" colors={['#E04E6A']} />
-  <ColorItem title="Error Background" subtitle="#FDE8E8 — Error containers" colors={['#FDE8E8']} />
-</ColorPalette>
-
-### Button Disabled
-
-<ColorPalette>
-  <ColorItem title="Disabled BG" subtitle="#D8DBE5 — Disabled button background" colors={['#D8DBE5']} />
-  <ColorItem title="Disabled Text" subtitle="#7B8494 — Disabled button text" colors={['#7B8494']} />
+  <ColorItem title="Error" subtitle="#D63A56: error text and borders" colors={['#D63A56']} />
+  <ColorItem title="Error Background" subtitle="#FDE8E8: error containers" colors={['#FDE8E8']} />
+  <ColorItem title="Disabled BG" subtitle="#D3DDEA" colors={['#D3DDEA']} />
+  <ColorItem title="Disabled Text" subtitle="#6B7A92" colors={['#6B7A92']} />
 </ColorPalette>
 
 ---
 
 ## Typography
 
-### Headings — PT Serif Bold (700)
+### Headings: Bricolage Grotesque 600-800
 
 <Typeset
-  fontFamily='"PT Serif", serif'
-  fontWeight={700}
+  fontFamily='"Bricolage Grotesque", sans-serif'
+  fontWeight={800}
   fontSizes={['2.5rem', '2rem', '1.5rem']}
-  sampleText="Analyze your PRs"
+  sampleText="Paste a repo. Watch 5 PRs race."
 />
 
-<table>
-  <thead>
-    <tr>
-      <th>Level</th>
-      <th>Desktop</th>
-      <th>Mobile</th>
-      <th>Letter Spacing</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><td>H1</td><td>72px / 80px</td><td>40px / 46px</td><td>-0.15rem</td></tr>
-    <tr><td>H2</td><td>48px / 54px</td><td>32px / 38px</td><td>-0.1125rem</td></tr>
-    <tr><td>H3</td><td>40px / 46px</td><td>24px / 30px</td><td>-0.08rem</td></tr>
-  </tbody>
-</table>
+Heading tracking: `-0.03rem` mobile, `-0.09rem` desktop. Hero H1: 4.25rem desktop, 2.5rem mobile.
 
-### Body — Inter (variable 100-900)
+### Score digits: Doto 700-900
+
+<Typeset
+  fontFamily='"Doto", sans-serif'
+  fontWeight={900}
+  fontSizes={['4rem', '2rem', '1.25rem']}
+  sampleText="83 79 71 69 61"
+/>
+
+Always with `tabular-nums`. The share image uses the same face.
+
+### Body: Inter
 
 <Typeset
   fontFamily='"Inter", sans-serif'
@@ -102,24 +96,6 @@ Fonts: **PT Serif** (headings) + **Inter** (body/UI).
   fontSizes={['1.125rem', '1rem', '0.875rem']}
   sampleText="Score your pull requests on Impact, AI-Leverage, and Quality."
 />
-
-<table>
-  <thead>
-    <tr>
-      <th>Style</th>
-      <th>Size</th>
-      <th>Line Height</th>
-      <th>Weight</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><td>Body Large</td><td>18px</td><td>28px</td><td>400</td></tr>
-    <tr><td>Body</td><td>16px</td><td>24px</td><td>400</td></tr>
-    <tr><td>Small</td><td>14px</td><td>20px</td><td>400</td></tr>
-    <tr><td>Subtitle</td><td>24px / 18px mobile</td><td>30px / 28px</td><td>500</td></tr>
-    <tr><td>Nav Item</td><td>16px / 18px mobile</td><td>22px</td><td>600</td></tr>
-  </tbody>
-</table>
 
 ---
 
@@ -134,11 +110,11 @@ Fonts: **PT Serif** (headings) + **Inter** (body/UI).
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>rounded-sm</code></td><td>4px</td><td>Checkboxes, small elements</td></tr>
-    <tr><td><code>rounded-md</code></td><td>6px</td><td>Inputs, small cards</td></tr>
-    <tr><td><code>rounded-lg</code></td><td>8px</td><td>Buttons, main cards</td></tr>
-    <tr><td><code>rounded-xl</code></td><td>12px</td><td>Larger cards, containers</td></tr>
-    <tr><td><code>rounded-2xl</code></td><td>16px</td><td>Document list</td></tr>
+    <tr><td><code>rounded-sm</code></td><td>6px</td><td>Checkboxes, small elements</td></tr>
+    <tr><td><code>rounded-md</code></td><td>10px</td><td>Inputs, small cards</td></tr>
+    <tr><td><code>rounded-lg</code></td><td>14px</td><td>Buttons, main cards</td></tr>
+    <tr><td><code>rounded-xl</code></td><td>20px</td><td>Larger cards, containers</td></tr>
+    <tr><td><code>rounded-2xl</code></td><td>28px</td><td>Cards, boards</td></tr>
     <tr><td><code>rounded-full</code></td><td>36px</td><td>Pills, badges</td></tr>
   </tbody>
 </table>
@@ -159,7 +135,7 @@ Fonts: **PT Serif** (headings) + **Inter** (body/UI).
     <tr><td>Navbar max-width</td><td>1440px</td></tr>
     <tr><td>Horizontal padding</td><td>18px (base), 32px (navbar desktop)</td></tr>
     <tr><td>Section spacing</td><td>80-120px vertical</td></tr>
-    <tr><td>Navbar height</td><td>100px (desktop), 66px (mobile)</td></tr>
+    <tr><td>Navbar height</td><td>76px (desktop), 66px (mobile)</td></tr>
   </tbody>
 </table>
 
@@ -201,12 +177,12 @@ All animations use Framer Motion with `easeOut` easing.
     </tr>
   </thead>
   <tbody>
-    <tr><td><strong>Button</strong></td><td>Primary, Secondary, Ghost, Sizes, Loading, Disabled</td><td>Main CTA and action button</td></tr>
+    <tr><td><strong>Button</strong></td><td>Primary, Accent, Secondary, Ghost, Sizes, Loading, Disabled</td><td>Main CTA and action button</td></tr>
     <tr><td><strong>Input</strong></td><td>Default, With Label, With Error, Disabled</td><td>Form text input</td></tr>
     <tr><td><strong>Badge</strong></td><td>Success, Warning, Error, Neutral, Sizes</td><td>Status indicators</td></tr>
     <tr><td><strong>Card</strong></td><td>Default, With Hover</td><td>Content container</td></tr>
     <tr><td><strong>Container</strong></td><td>Default</td><td>1110px max-width page wrapper</td></tr>
-    <tr><td><strong>ScoreRing</strong></td><td>Sizes, Score Range, Animated, Labels</td><td>Circular score indicator (0-100)</td></tr>
+    <tr><td><strong>ScoreRing</strong></td><td>Sizes, Score Range, Animated, Labels</td><td>Circular score indicator (0-100) with LED digits</td></tr>
     <tr><td><strong>Section</strong></td><td>Primary BG, Secondary BG</td><td>Page section with alternating backgrounds</td></tr>
   </tbody>
 </table>

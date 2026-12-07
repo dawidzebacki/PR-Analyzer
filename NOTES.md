@@ -36,6 +36,7 @@ Will be distilled into README sections (Design Decisions, AI Usage, What I'd Do 
 - docs/provider-comparison: Gemini free tier allows 20 calls a day, so the Groq vs Gemini comparison covers 20 of 40 PRs (all from vite, hono, zod); Claude not measured (no key, no free tier). Raw calls committed next to the results
 - docs/showcase-polish: README opens with a GIF recorded on production (Playwright frames assembled with sharp, because the Chrome extension was not connected) and Highlights; the screenshot now shows the real example report; live analysis of 5 PRs took ~117 s on free tiers
 - feat/loading-hint: A live analysis of 5 PRs takes ~2 minutes on free tiers and the page showed only a spinner, so both forms now show a status line while loading (checked with a stubbed /api/analyze, no real calls)
+- feat/pool-results-board: The whole UI moved to a swimming-pool results board (cobalt pool, LED-amber Doto digits, dark boards, lanes) and the copy was rewritten in a short, self-ironic voice; the hero runs a small pixel swimmer race that is hidden under `prefers-reduced-motion` and has an opt-in 8-bit fanfare
 - feat/example-report: The example report is real data, not a mock: PR metadata from the committed eval snapshots plus first-run scores and summaries from the committed eval result, assembled by `bun run docs:example-report` (no model or GitHub calls); `/results/example` is served from a bundled JSON by `useResults` and labelled with a banner
 - docs/project-notes: The README screenshot is generated from synthetic sample data (`bun run docs:screenshot`), never from a real repository; the footer now states the MIT license instead of "Built with AI" (AI usage is described in the README)
 
@@ -53,7 +54,9 @@ Will be distilled into README sections (Design Decisions, AI Usage, What I'd Do 
 ## AI Observations
 
 <!-- Interesting prompts, when Claude Code nailed it, when it didn't, iterations needed -->
+- feat/pool-results-board: Pixel swimmer needed five rounds of feedback (looked like a boat, then a hoop on the back, then an arm swinging sideways); screenshots of single animation frames were the only reliable way to judge the sprite
 
 ## Ideas for Later
 
 <!-- Things you'd add in a next sprint -->
+- feat/pool-results-board: Compare two repos side by side (needs a second analysis path in the backend); `build-storybook` fails without a `public/` directory

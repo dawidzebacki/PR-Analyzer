@@ -8,7 +8,6 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
-import { getScoreClasses } from "@/constants";
 import type { PRAnalysis } from "@/types/scoring";
 
 interface PRCardProps {
@@ -16,16 +15,9 @@ interface PRCardProps {
   repoUrl: string;
 }
 
-function getScoreBadgeVariant(score: number): "success" | "warning" | "error" {
-  if (score >= 70) return "success";
-  if (score >= 40) return "warning";
-  return "error";
-}
-
 export function PRCard({ pr, repoUrl }: PRCardProps) {
   const t = useTranslations("dashboard");
   const [expanded, setExpanded] = useState(false);
-  const { text: totalTextClass } = getScoreClasses(pr.scores.total);
 
   const prUrl = `${repoUrl}/pull/${pr.number}`;
   const diffUrl = `${prUrl}/files`;
@@ -53,12 +45,9 @@ export function PRCard({ pr, repoUrl }: PRCardProps) {
           </div>
 
           <div className="flex-shrink-0">
-            <Badge variant={getScoreBadgeVariant(pr.scores.total)} size="md">
-              <AnimatedNumber
-                value={pr.scores.total}
-                className={`font-bold ${totalTextClass}`}
-              />
-            </Badge>
+            <span className="inline-flex min-w-14 items-center justify-center rounded-lg bg-board px-3 py-1 font-led text-2xl font-black leading-none text-led tabular-nums">
+              <AnimatedNumber value={pr.scores.total} />
+            </span>
           </div>
         </div>
 
